@@ -1,0 +1,402 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Camera,
+  BookOpen,
+  Users,
+  Calendar,
+  MapPin,
+  ClipboardList,
+  Menu,
+  X,
+  Home,
+  User,
+  Settings,
+  LogOut,
+} from 'lucide-react';
+
+import PhotoAnalysis from './components/PhotoAnalysis';
+import Guides from './components/Guides';
+import Community from './components/Community';
+import CalendarView from './components/CalendarView';
+import Suppliers from './components/Suppliers';
+import Tracking from './components/Tracking';
+import SplashScreen from './components/SplashScreen';
+import LanguageSelection from './components/LanguageSelection';
+import Dashboard from './components/Dashboard';
+
+const tabs = [
+  { id: 'photo', label: 'Photo', icon: Camera, component: PhotoAnalysis },
+  { id: 'guides', label: 'Guides', icon: BookOpen, component: Guides },
+  { id: 'community', label: 'Community', icon: Users, component: Community },
+  { id: 'calendar', label: 'Calendar', icon: Calendar, component: CalendarView },
+  { id: 'suppliers', label: 'Suppliers', icon: MapPin, component: Suppliers },
+  { id: 'tracking', label: 'My Logs', icon: ClipboardList, component: Tracking },
+];
+
+const bottomNavTabs = ['photo', 'calendar', 'tracking', 'community'];
+
+export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [showLanguageSelection, setShowLanguageSelection] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState('');
+  const [activeTab, setActiveTab] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
+
+  // User data
+  const [user, setUser] = useState({
+    name: '',
+    phone: '',
+    crops: '',
+    type: '',
+  });
+
+  const [tempData, setTempData] = useState({
+    phone: '',
+    otp: '',
+    name: '',
+    crops: '',
+    type: '',
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+      setShowLanguageSelection(true);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleLanguageSelect = (language: string) => {
+    setSelectedLanguage(language);
+    setShowLanguageSelection(false);
+    setShowDashboard(true);
+  };
+
+  const handleFeatureSelect = (featureId: string) => {
+    setActiveTab(featureId);
+    setShowDashboard(false);
+  };
+
+  const handleBackToDashboard = () => {
+    setActiveTab('');
+    setShowDashboard(true);
+  };
+
+  const handleLoginSubmit = () => {
+    if (!otpSent) {
+      setOtpSent(true);
+    } else {
+      setLoggedIn(true);
+      setUser({
+        name: tempData.name || 'Farmer',
+        phone: tempData.phone,
+        crops: tempData.crops || 'Not Provided',
+        type: tempData.type || 'Organic',
+      });
+      setProfileOpen(false);
+      setOtpSent(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setLoggedIn(false);
+    setUser({ name: '', phone: '', crops: '', type: '' });
+    setTempData({ phone: '', otp: '', name: '', crops: '', type: '' });
+    setProfileOpen(false);
+  };
+
+  const ActiveComponent =
+    tabs.find((tab) => tab.id === activeTab)?.component || PhotoAnalysis;
+
+  if (showSplash) return <SplashScreen />;
+  if (showLanguageSelection)
+    return <LanguageSelection onLanguageSelect={handleLanguageSelect} />;
+
+  return (
+    <div className="min-h-screen bg-primary-50 flex flex-col">
+      {/* Top Navbar */}
+      <header className="bg-primary-600 text-white flex items-center justify-between px-4 py-3 shadow-md relative">
+        {/* Hamburger on left */}
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="focus:outline-none order-1"
+        >
+          <Menu size={26} />
+        </button>
+
+        {/* Centered Title */}
+        <h1 className="text-lg font-bold absolute left-1/2 transform -translate-x-1/2">
+          Kisan AI
+        </h1>
+
+        {/* Profile Button on right */}
+        <button
+          onClick={() => setProfileOpen(true)}
+          className="focus:outline-none order-3"
+        >
+          <User size={26} />
+        </button>
+      </header>
+
+      {/* Sidebar (Menu) */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-40 z-40"
+          onClick={() => setMenuOpen(false)}
+        >
+          <div
+            className="absolute top-0 left-0 w-64 h-full bg-white shadow-xl border-r border-gray-200 p-4 z-50 flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setMenuOpen(false)}
+              className="ml-auto mb-6 text-gray-600 hover:text-gray-900"
+            >
+              <X size={26} />
+            </button>
+
+            <h2 className="text-xl font-semibold mb-4 text-gray-800">
+              Quick Links
+            </h2>
+            <ul className="space-y-3 text-gray-700">
+              <li>
+                <button
+                  onClick={() => {
+                    handleBackToDashboard();
+                    setMenuOpen(false);
+                  }}
+                  className="flex items-center space-x-2 w-full text-left hover:bg-gray-100 p-2 rounded"
+                >
+                  <Home size={20} />
+                  <span>Home</span>
+                </button>
+              </li>
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <li key={tab.id}>
+                    <button
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setMenuOpen(false);
+                      }}
+                      className="flex items-center space-x-2 w-full text-left hover:bg-gray-100 p-2 rounded"
+                    >
+                      <Icon size={20} />
+                      <span>{tab.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Modal */}
+      {profileOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center"
+          onClick={() => setProfileOpen(false)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-lg p-6 w-80 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setProfileOpen(false)}
+              className="absolute top-3 right-3 text-gray-500"
+            >
+              <X size={22} />
+            </button>
+
+            {!loggedIn ? (
+              <div>
+                <h2 className="text-xl font-semibold mb-4 text-center">
+                  {isSignup ? 'Sign Up' : otpSent ? 'Enter OTP' : 'Login'}
+                </h2>
+                <div className="space-y-3">
+                  {!otpSent && (
+                    <>
+                      {isSignup && (
+                        <>
+                          <input
+                            type="text"
+                            placeholder="Name"
+                            value={tempData.name}
+                            onChange={(e) =>
+                              setTempData({ ...tempData, name: e.target.value })
+                            }
+                            className="w-full border rounded-lg p-2"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Major Crops Grown"
+                            value={tempData.crops}
+                            onChange={(e) =>
+                              setTempData({ ...tempData, crops: e.target.value })
+                            }
+                            className="w-full border rounded-lg p-2"
+                          />
+                          <select
+                            value={tempData.type}
+                            onChange={(e) =>
+                              setTempData({ ...tempData, type: e.target.value })
+                            }
+                            className="w-full border rounded-lg p-2"
+                          >
+                            <option value="">Select Farming Type</option>
+                            <option value="Organic">Organic</option>
+                            <option value="Conventional">Conventional</option>
+                            <option value="Mixed">Mixed</option>
+                          </select>
+                        </>
+                      )}
+                      <input
+                        type="tel"
+                        placeholder="Phone Number"
+                        value={tempData.phone}
+                        onChange={(e) =>
+                          setTempData({ ...tempData, phone: e.target.value })
+                        }
+                        className="w-full border rounded-lg p-2"
+                      />
+                    </>
+                  )}
+
+                  {otpSent && (
+                    <input
+                      type="text"
+                      placeholder="Enter OTP"
+                      value={tempData.otp}
+                      onChange={(e) =>
+                        setTempData({ ...tempData, otp: e.target.value })
+                      }
+                      className="w-full border rounded-lg p-2"
+                    />
+                  )}
+
+                  <button
+                    onClick={handleLoginSubmit}
+                    className="w-full bg-primary-600 text-white py-2 rounded-lg mt-2"
+                  >
+                    {otpSent ? 'Verify OTP' : 'Continue'}
+                  </button>
+
+                  <p className="text-center text-sm mt-3 text-gray-600">
+                    {isSignup ? (
+                      <>
+                        Already have an account?{' '}
+                        <button
+                          className="text-primary-600"
+                          onClick={() => setIsSignup(false)}
+                        >
+                          Login
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        New here?{' '}
+                        <button
+                          className="text-primary-600"
+                          onClick={() => setIsSignup(true)}
+                        >
+                          Sign Up
+                        </button>
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-xl font-semibold text-center mb-4">
+                  Profile
+                </h2>
+                <p><strong>Name:</strong> {user.name}</p>
+                <p><strong>Phone:</strong> {user.phone}</p>
+                <p><strong>Crops:</strong> {user.crops}</p>
+                <p><strong>Farming Type:</strong> {user.type}</p>
+
+                <div className="mt-4 border-t pt-3">
+                  <h3 className="text-sm font-semibold flex items-center space-x-2">
+                    <Settings size={16} /> <span>Language</span>
+                  </h3>
+                  <select
+                    value={selectedLanguage}
+                    onChange={(e) => setSelectedLanguage(e.target.value)}
+                    className="w-full border rounded-lg p-2 mt-2"
+                  >
+                    <option value="English">English</option>
+                    <option value="Telugu">Telugu</option>
+                    <option value="Hindi">Hindi</option>
+                  </select>
+                </div>
+
+                <button
+                  onClick={handleLogout}
+                  className="w-full bg-red-500 text-white py-2 rounded-lg mt-4 flex items-center justify-center space-x-2"
+                >
+                  <LogOut size={18} />
+                  <span>Logout</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 pb-20">
+        {showDashboard && activeTab === '' ? (
+          <Dashboard
+            onFeatureSelect={handleFeatureSelect}
+            selectedLanguage={selectedLanguage}
+          />
+        ) : (
+          <ActiveComponent />
+        )}
+      </div>
+
+      {/* Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 py-2 z-30">
+        <div className="flex justify-around items-center max-w-md mx-auto">
+          <button
+            onClick={handleBackToDashboard}
+            className="flex flex-col items-center justify-center p-2 rounded-lg transition-colors duration-200 flex-1 text-secondary-500 hover:text-primary-500 hover:bg-gray-50"
+          >
+            <Home size={20} className="mb-1" />
+            <span className="text-xs font-semibold">Home</span>
+          </button>
+          {tabs
+            .filter((tab) => bottomNavTabs.includes(tab.id))
+            .map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex flex-col items-center justify-center p-2 rounded-lg transition-colors duration-200 flex-1 ${
+                    isActive
+                      ? 'text-primary-500 bg-primary-50'
+                      : 'text-secondary-500 hover:text-primary-500 hover:bg-gray-50'
+                  }`}
+                >
+                  <Icon size={20} strokeWidth={2.5} />
+                  <span className="text-xs font-semibold mt-1 truncate">
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
+        </div>
+      </nav>
+    </div>
+  );
+}

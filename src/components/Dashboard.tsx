@@ -1,0 +1,200 @@
+import React, { useEffect, useState } from 'react';
+import { Camera, BookOpen, Users, Calendar, MapPin, ClipboardList, Sparkles, ArrowRight, Clock } from 'lucide-react';
+
+interface DashboardProps {
+  onFeatureSelect: (featureId: string) => void;
+  selectedLanguage: string;
+}
+
+const features = [
+  { id: 'photo', icon: Camera, title: 'AI Photo Analysis', subtitle: 'Instant plant diagnosis', description: 'Take a photo and get AI-powered organic solutions', color: 'bg-gradient-to-br from-green-500 to-green-600', highlight: true },
+  { id: 'guides', icon: BookOpen, title: 'Solutions & Guides', subtitle: 'Step-by-step help', description: 'Organic farming guides with audio support', color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
+  { id: 'community', icon: Users, title: 'Community', subtitle: 'Connect with farmers', description: 'Share experiences and learn from others', color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
+  { id: 'calendar', icon: Calendar, title: 'Advisory Calendar', subtitle: 'Plan your farming', description: 'Weather-based alerts and scheduling', color: 'bg-gradient-to-br from-orange-500 to-orange-600' },
+  { id: 'suppliers', icon: MapPin, title: 'Local Suppliers', subtitle: 'Find organic supplies', description: 'Certified organic suppliers near you', color: 'bg-gradient-to-br from-teal-500 to-teal-600' },
+  { id: 'tracking', icon: ClipboardList, title: 'My Success Logs', subtitle: 'Track what works', description: 'Record and analyze your farming results', color: 'bg-gradient-to-br from-indigo-500 to-indigo-600' },
+];
+
+const getGreeting = (language: string) => {
+  switch (language) {
+    case 'te': return 'నమస్కారం, రైతు గారు!';
+    case 'hi': return 'नमस्कार, किसान जी!';
+    default: return 'Welcome, Farmer!';
+  }
+};
+
+const getSubtitle = (language: string) => {
+  switch (language) {
+    case 'te': return 'మీ సేంద్రీయ వ్యవసాయ సహాయకుడు';
+    case 'hi': return 'आपका जैविक खेती सहायक';
+    default: return 'Your Organic Farming Assistant';
+  }
+};
+
+export default function Dashboard({ onFeatureSelect, selectedLanguage }: DashboardProps) {
+  const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [time, setTime] = useState<string>("");
+
+  // Fetch weather + area
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const { latitude, longitude } = position.coords;
+            setCoords({ lat: latitude, lon: longitude });
+
+          // const apiKey = "b9e51e729ddc2d801ba61197edd69b7f";
+            const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${apiKey}`;
+            const weatherResp = await fetch(weatherUrl);
+            if (!weatherResp.ok) throw new Error("Failed to fetch weather");
+            const weatherData = await weatherResp.json();
+
+            // Reverse Geocoding for area
+            const geoUrl = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
+            const geoResp = await fetch(geoUrl);
+            const geoData = await geoResp.json();
+            const area = geoData.address.suburb || geoData.address.village || geoData.address.town || geoData.address.city || "";
+
+            setWeather({
+              temp: weatherData.main.temp,
+              city: weatherData.name,
+              country: weatherData.sys.country,
+              area,
+            });
+          } catch (err) {
+            setError("Unable to fetch weather/location data");
+          }
+        },
+        () => setError("Location access denied")
+      );
+    } else {
+      setError("Geolocation not supported");
+    }
+  }, []);
+
+  // Update time every second
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setTime(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    };
+    updateClock();
+    const interval = setInterval(updateClock, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-primary-50">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-primary-500 to-primary-700 text-white px-4 pt-12 pb-6">
+        <div className="max-w-2xl mx-auto">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">{getGreeting(selectedLanguage)}</h1>
+          <p className="text-primary-100 text-sm sm:text-base mb-4">{getSubtitle(selectedLanguage)}</p>
+
+          {/* 📍 Location + Time block */}
+          {weather && (
+            <div className="bg-white bg-opacity-20 rounded-lg p-4 mb-6 flex items-center justify-between shadow-md">
+              <div>
+                <p className="text-lg font-semibold">
+                  📍 {weather.area ? `${weather.area}, ` : ""}{weather.city}, {weather.country}
+                </p>
+                <p className="text-sm text-primary-100">Your current location</p>
+              </div>
+              <div className="flex items-center gap-2 text-primary-50">
+                <Clock size={18} />
+                <span className="text-lg font-semibold">{time}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Stats */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+              {weather ? (
+                <>
+                  <div className="text-xl font-bold">{Math.round(weather.temp)}°C</div>
+                  <div className="text-xs text-primary-100 mt-1">Weather</div>
+                </>
+              ) : error ? (
+                <div className="text-xs text-red-200">{error}</div>
+              ) : (
+                <div className="text-xs text-primary-100">Loading...</div>
+              )}
+            </div>
+            <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+              <div className="text-xl font-bold">Good</div>
+              <div className="text-xs text-primary-100">Soil Health</div>
+            </div>
+            <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
+              <div className="text-xl font-bold">3</div>
+              <div className="text-xs text-primary-100">Active Alerts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="max-w-2xl mx-auto p-4">
+        {/* Featured - AI Photo Analysis */}
+        <div className="mb-6">
+          <h2 className="text-lg font-bold text-primary-500 mb-3 flex items-center gap-2">
+            <Sparkles size={20} className="text-yellow-500" /> Featured
+          </h2>
+          <button onClick={() => onFeatureSelect('photo')} className="w-full relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95">
+            <div className="bg-gradient-to-br from-green-500 to-green-600 p-6 text-white">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-16 h-16 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center">
+                  <Camera size={32} />
+                </div>
+                <div className="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">AI POWERED</div>
+              </div>
+              <h3 className="text-2xl font-bold mb-2">AI Photo Analysis</h3>
+              <p className="text-green-100 mb-4">Take a photo and get instant organic solutions powered by AI</p>
+              <div className="flex items-center gap-2 text-green-100">
+                <span className="font-semibold">Try it now</span>
+                <ArrowRight size={20} />
+              </div>
+            </div>
+            <div className="absolute top-4 right-4">
+              <Sparkles size={24} className="text-yellow-300 animate-pulse" />
+            </div>
+          </button>
+        </div>
+
+        {/* All Features */}
+        <div>
+          <h2 className="text-lg font-bold text-primary-500 mb-4">All Features</h2>
+          <div className="grid grid-cols-2 gap-4">
+            {features.filter(f => f.id !== 'photo').map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <button key={feature.id} onClick={() => onFeatureSelect(feature.id)} className="card hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 text-left p-4">
+                  <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-3`}>
+                    <Icon size={24} className="text-white" />
+                  </div>
+                  <h3 className="font-bold text-primary-500 mb-1 text-sm">{feature.title}</h3>
+                  <p className="text-xs text-secondary-500 mb-2">{feature.subtitle}</p>
+                  <p className="text-xs text-gray-600 leading-relaxed">{feature.description}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Tips */}
+        <div className="mt-8 card bg-gradient-to-r from-primary-100 to-secondary-100 border-2 border-primary-500">
+          <h3 className="font-bold text-primary-500 mb-2 flex items-center gap-2">
+            <Sparkles size={20} /> Daily Tip
+          </h3>
+          <p className="text-primary-700 text-sm">
+            Morning is the best time to inspect your plants for pests and diseases. 
+            Early detection leads to better organic treatment outcomes!
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

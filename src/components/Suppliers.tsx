@@ -1,0 +1,150 @@
+import React from 'react';
+import { MapPin, Phone, Mail, Package } from 'lucide-react';
+
+const mockSuppliers = [
+  {
+    id: 1,
+    name: 'Green Valley Organic Supplies',
+    phone: '+91 98765 43210',
+    email: 'info@greenvalley.com',
+    address: 'Sector 12, Agricultural Market, Hyderabad',
+    distance: '2.5 km',
+    products: ['Seeds', 'Fertilizers', 'Tools', 'Neem Oil'],
+  },
+  {
+    id: 2,
+    name: 'Natural Farms Input Store',
+    phone: '+91 98765 43211',
+    email: 'contact@naturalfarms.com',
+    address: 'Main Road, Farmer\'s Market, Warangal',
+    distance: '5.8 km',
+    products: ['Compost', 'Bio-Pesticides', 'Seeds', 'Equipment'],
+  },
+  {
+    id: 3,
+    name: 'Organic Solutions Co.',
+    phone: '+91 98765 43212',
+    email: 'sales@organicsolutions.in',
+    address: 'Plot 45, Industrial Area, Karimnagar',
+    distance: '8.2 km',
+    products: ['Fertilizers', 'Pest Control', 'Soil Testing'],
+  },
+  {
+    id: 4,
+    name: 'EcoGrow Suppliers',
+    phone: '+91 98765 43213',
+    email: 'hello@ecogrow.com',
+    address: 'Shop 23, Agriculture Complex, Nizamabad',
+    distance: '12.5 km',
+    products: ['Seeds', 'Mulch', 'Drip Systems', 'Organic Manure'],
+  },
+];
+
+export default function Suppliers() {
+  const handleCall = (phone: string) => {
+    window.open(`tel:${phone}`, '_self');
+  };
+
+  const handleEmail = (email: string) => {
+    window.open(`mailto:${email}`, '_self');
+  };
+
+  const handleDirections = (address: string) => {
+    const query = encodeURIComponent(address);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+  };
+
+  return (
+    <div className="min-h-screen bg-primary-50">
+      {/* Header */}
+      <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-2">Local Suppliers</h1>
+        <p className="text-primary-100 text-sm sm:text-base">
+          Find organic farming suppliers near you
+        </p>
+      </div>
+
+      <div className="max-w-2xl mx-auto p-4 space-y-6">
+        {/* Info Banner */}
+        <div className="bg-primary-100 text-primary-500 p-4 rounded-lg flex items-center gap-3">
+          <Package size={24} />
+          <p className="font-medium">
+            All listed suppliers provide certified organic products
+          </p>
+        </div>
+
+        {/* Suppliers List */}
+        <div className="space-y-4">
+          {mockSuppliers.map((supplier) => (
+            <div key={supplier.id} className="card">
+              {/* Supplier Header */}
+              <div className="flex justify-between items-start mb-4">
+                <h3 className="text-lg font-bold text-primary-500 flex-1 mr-3">
+                  {supplier.name}
+                </h3>
+                <div className="bg-primary-100 text-primary-500 px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1">
+                  <MapPin size={14} />
+                  <span>{supplier.distance}</span>
+                </div>
+              </div>
+
+              {/* Address */}
+              <div className="flex items-start gap-2 mb-4">
+                <MapPin size={18} className="text-gray-500 mt-0.5 flex-shrink-0" />
+                <p className="text-gray-600 text-sm">{supplier.address}</p>
+              </div>
+
+              {/* Products */}
+              <div className="mb-4">
+                <p className="text-sm font-semibold text-primary-500 mb-2">Products:</p>
+                <div className="flex flex-wrap gap-2">
+                  {supplier.products.map((product, index) => (
+                    <span
+                      key={index}
+                      className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm"
+                    >
+                      {product}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => handleCall(supplier.phone)}
+                  className="btn-primary text-sm py-2"
+                >
+                  <Phone size={16} />
+                  Call
+                </button>
+                <button
+                  onClick={() => handleEmail(supplier.email)}
+                  className="btn-secondary text-sm py-2"
+                >
+                  <Mail size={16} />
+                  Email
+                </button>
+                <button
+                  onClick={() => handleDirections(supplier.address)}
+                  className="btn-secondary text-sm py-2"
+                >
+                  <MapPin size={16} />
+                  Directions
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom Info */}
+        <div className="card text-center">
+          <h3 className="font-bold text-primary-500 mb-2">Missing a supplier?</h3>
+          <p className="text-gray-600 text-sm">
+            Contact us to add more local organic suppliers to this list
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
