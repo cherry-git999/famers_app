@@ -1,5 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, X, Leaf, Upload } from 'lucide-react';
+import { Camera, X, Leaf, Upload, Volume2, Pause, Play, Square } from 'lucide-react';
+
+const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+
+type TtsStatus = 'idle' | 'playing' | 'paused';
 
 export default function PhotoAnalysis() {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -7,43 +11,45 @@ export default function PhotoAnalysis() {
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [showCamera, setShowCamera] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Start camera
+  // ---- TTS state/refs ----
+  const [ttsStatus, setTtsStatus] = useState<TtsStatus>('idle');
+  const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  // ---- Camera ----
   const startCamera = async () => {
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
-        audio: false
+        audio: false,
       });
       setStream(mediaStream);
       setShowCamera(true);
-    } catch (error) {
-      console.error('Camera access failed, falling back to file upload', error);
+    } catch (err) {
+      console.error('Camera access failed', err);
       fileInputRef.current?.click();
     }
   };
 
-  // Attach stream to video
   useEffect(() => {
     if (videoRef.current && stream) {
-      videoRef.current.srcObject = stream;
+      videoRef.current.srcObject = stream as any;
       videoRef.current.play().catch(console.error);
     }
   }, [stream]);
 
-  // Stop camera
   const stopCamera = () => {
     if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach((t) => t.stop());
       setStream(null);
     }
     setShowCamera(false);
   };
 
-  // Capture photo
   const takePicture = () => {
     if (!videoRef.current || !canvasRef.current) return;
     const video = videoRef.current;
@@ -59,59 +65,128 @@ export default function PhotoAnalysis() {
     analyzeImage(imageDataUrl);
   };
 
-  // File upload fallback
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
-      const imageDataUrl = e.target?.result as string;
-      setCapturedImage(imageDataUrl);
-      analyzeImage(imageDataUrl);
+    reader.onload = (ev) => {
+      const img = ev.target?.result as string;
+      setCapturedImage(img);
+      analyzeImage(img);
     };
     reader.readAsDataURL(file);
   };
 
-  // Simulated AI analysis
-  const analyzeImage = (imageUri: string) => {
+  // ---- Simulated Analysis + Save to backend ----
+  const analyzeImage = (image: string) => {
     setAnalyzing(true);
-    setTimeout(() => {
-      setAnalysisResult({
+    setTimeout(async () => {
+      const result = {
         plantType: 'Tomato Plant',
         health: 'Fair',
-        issues: [
-          'Early Blight detected on lower leaves',
-          'Slight nutrient deficiency (Nitrogen)',
-        ],
+        issues: ['Early Blight detected on lower leaves', 'Slight nitrogen deficiency'],
         recommendations: [
           'Remove affected leaves immediately',
           'Apply neem oil solution',
           'Add organic compost for nitrogen',
         ],
-      });
+      };
+      setAnalysisResult(result);
       setAnalyzing(false);
-    }, 2000);
+
+      try {
+        await fetch(`${API_BASE}/analyses`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image_url: image,
+            plant_type: result.plantType,
+            health: result.health,
+            issues: result.issues,
+            recommendations: result.recommendations,
+          }),
+        });
+      } catch (err) {
+        console.error('Failed to save analysis', err);
+      }
+    }, 1500);
   };
 
-  // Retake
   const retakePhoto = () => {
+    // stop any ongoing speech
+    stopTTS();
     setCapturedImage(null);
     setAnalysisResult(null);
   };
 
-  // ---------------- Camera view ----------------
+  // ---- TTS helpers ----
+  const buildReportText = (res: any) => {
+    if (!res) return '';
+    let t = `Analysis result. Plant: ${res.plantType}. Health: ${res.health}. `;
+    if (res.issues?.length) t += `Issues detected: ${res.issues.join(', ')}. `;
+    if (res.recommendations?.length) t += `Recommended actions: ${res.recommendations.join(', ')}.`;
+    return t;
+  };
+
+  const startTTS = () => {
+    if (!analysisResult) return;
+    if (!('speechSynthesis' in window)) {
+      alert('Text-to-speech is not supported in this browser.');
+      return;
+    }
+    // if paused, resume instead of starting a new utterance
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setTtsStatus('playing');
+      return;
+    }
+
+    // cancel anything already queued
+    window.speechSynthesis.cancel();
+
+    const utter = new SpeechSynthesisUtterance(buildReportText(analysisResult));
+    utter.lang = 'en-US';
+    utter.rate = 1;      // tweak if you need slower/faster
+    utter.pitch = 1;
+
+    utter.onstart = () => setTtsStatus('playing');
+    utter.onresume = () => setTtsStatus('playing');
+    utter.onpause = () => setTtsStatus('paused');
+    utter.onend = () => setTtsStatus('idle');
+    utter.onerror = () => setTtsStatus('idle');
+
+    utterRef.current = utter;
+    window.speechSynthesis.speak(utter);
+  };
+
+  const pauseTTS = () => {
+    if (!('speechSynthesis' in window)) return;
+    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+      window.speechSynthesis.pause();
+      setTtsStatus('paused');
+    }
+  };
+
+  const stopTTS = () => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    setTtsStatus('idle');
+  };
+
+  // cleanup on unmount
+  useEffect(() => {
+    return () => {
+      stopTTS();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------------- UI ----------------
   if (showCamera) {
     return (
       <div className="fixed inset-0 bg-black z-50">
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className="w-full h-full object-cover"
-        />
+        <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
         <canvas ref={canvasRef} className="hidden" />
-
         <div className="absolute inset-0 flex flex-col">
           <div className="flex justify-between items-center p-4 pt-12">
             <button
@@ -121,13 +196,11 @@ export default function PhotoAnalysis() {
               <X size={24} color="white" />
             </button>
           </div>
-
           <div className="flex-1 flex items-center justify-center">
             <div className="bg-black bg-opacity-50 px-6 py-3 rounded-full">
               <p className="text-white text-center">Position the plant in the center</p>
             </div>
           </div>
-
           <div className="pb-8 flex justify-center">
             <button
               onClick={takePicture}
@@ -141,15 +214,10 @@ export default function PhotoAnalysis() {
     );
   }
 
-  // ---------------- Analyzing ----------------
   if (capturedImage && analyzing) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center relative">
-        <img
-          src={capturedImage}
-          alt="Captured plant"
-          className="w-full h-full object-cover opacity-40"
-        />
+        <img src={capturedImage} alt="Captured plant" className="w-full h-full object-cover opacity-40" />
         <div className="absolute inset-0 flex items-center justify-center bg-primary-50 bg-opacity-90">
           <div className="text-center">
             <Leaf size={48} className="text-primary-500 mx-auto mb-4 animate-pulse" />
@@ -161,58 +229,89 @@ export default function PhotoAnalysis() {
     );
   }
 
-  // ---------------- Analysis Result ----------------
   if (analysisResult) {
     return (
       <div className="min-h-screen bg-primary-50">
         <div className="max-w-2xl mx-auto">
-          <img
-            src={capturedImage!}
-            alt="Analyzed plant"
-            className="w-full h-64 sm:h-80 object-cover"
-          />
+          <img src={capturedImage!} alt="Analyzed plant" className="w-full h-64 sm:h-80 object-cover" />
 
           <div className="p-4 space-y-6">
             <div className="card">
-              <h2 className="text-2xl font-bold text-primary-500 mb-6">Analysis Result</h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-primary-500">Analysis Result</h2>
 
-              <div className="space-y-4">
+                {/* Controls: Play/Resume, Pause, Stop */}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={startTTS}
+                    className="flex items-center gap-2 px-3 py-2 bg-primary-100 rounded-md"
+                    title={ttsStatus === 'paused' ? 'Resume' : 'Listen'}
+                  >
+                    {ttsStatus === 'paused' ? <Play size={18} /> : <Volume2 size={18} />}
+                    {ttsStatus === 'paused' ? 'Resume' : 'Listen'}
+                  </button>
+
+                  <button
+                    onClick={pauseTTS}
+                    className="flex items-center gap-2 px-3 py-2 bg-primary-50 rounded-md"
+                    disabled={ttsStatus !== 'playing'}
+                    title="Pause"
+                  >
+                    <Pause size={18} />
+                    Pause
+                  </button>
+
+                  <button
+                    onClick={stopTTS}
+                    className="flex items-center gap-2 px-3 py-2 bg-primary-50 rounded-md"
+                    disabled={ttsStatus === 'idle'}
+                    title="Stop"
+                  >
+                    <Square size={16} />
+                    Stop
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-4 mt-2">
                 <div>
                   <p className="text-sm text-secondary-500 mb-1">Plant Identified:</p>
                   <p className="text-lg font-semibold">{analysisResult.plantType}</p>
                 </div>
-
                 <div>
                   <p className="text-sm text-secondary-500 mb-1">Overall Health:</p>
-                  <p className={`text-lg font-semibold ${
-                    analysisResult.health === 'Good' ? 'text-green-600' :
-                    analysisResult.health === 'Fair' ? 'text-yellow-600' : 'text-red-600'
-                  }`}>
+                  <p
+                    className={`text-lg font-semibold ${
+                      analysisResult.health === 'Good'
+                        ? 'text-green-600'
+                        : analysisResult.health === 'Fair'
+                        ? 'text-yellow-600'
+                        : 'text-red-600'
+                    }`}
+                  >
                     {analysisResult.health}
                   </p>
                 </div>
-
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Issues Detected:</h3>
+                  <h3 className="text-lg font-semibold mb-2">Issues Detected:</h3>
                   <ul className="space-y-2">
-                    {analysisResult.issues.map((issue: string, index: number) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <span className="text-red-500 mt-1">•</span>
-                        <span className="text-gray-700">{issue}</span>
+                    {analysisResult.issues.map((issue: string, i: number) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="text-red-500">•</span>
+                        <span>{issue}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Organic Solutions:</h3>
-                  <div className="space-y-3">
-                    {analysisResult.recommendations.map((rec: string, index: number) => (
-                      <div key={index} className="flex items-start gap-3 bg-primary-100 p-3 rounded-lg">
-                        <span className="bg-primary-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
-                          {index + 1}
+                  <h3 className="text-lg font-semibold mb-2">Organic Solutions:</h3>
+                  <div className="space-y-2">
+                    {analysisResult.recommendations.map((rec: string, i: number) => (
+                      <div key={i} className="bg-primary-100 p-2 rounded flex gap-2">
+                        <span className="bg-primary-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
+                          {i + 1}
                         </span>
-                        <span className="text-primary-700">{rec}</span>
+                        <span>{rec}</span>
                       </div>
                     ))}
                   </div>
@@ -220,9 +319,8 @@ export default function PhotoAnalysis() {
               </div>
             </div>
 
-            <button onClick={retakePhoto} className="btn-primary w-full">
-              <Camera size={20} />
-              Take Another Photo
+            <button onClick={retakePhoto} className="btn-primary w-full flex gap-2 justify-center">
+              <Camera size={20} /> Take Another Photo
             </button>
           </div>
         </div>
@@ -230,10 +328,10 @@ export default function PhotoAnalysis() {
     );
   }
 
-  // ---------------- Default Home ----------------
+  // ---- Default Home ----
   return (
     <div className="min-h-screen bg-primary-50">
-      <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
+      <div className="bg-primary-600 text-white px-4 pt-12 pb-6">
         <h1 className="text-2xl sm:text-3xl font-bold mb-2">AI Photo Analysis</h1>
         <p className="text-primary-100 text-sm sm:text-base">
           Take a photo of your plant for instant organic advice
@@ -246,16 +344,13 @@ export default function PhotoAnalysis() {
         </div>
 
         <div className="card">
-          <h2 className="text-xl font-bold text-primary-500 mb-4">How it works:</h2>
+          <h2 className="text-xl font-bold text-primary-700 mb-4">How it works:</h2>
           <div className="space-y-4">
-            {[
-              'Take a clear photo of the plant',
-              'AI analyzes health and issues',
-              'Get organic solutions instantly'
-            ].map((step, index) => (
-              <div key={index} className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-primary-100 text-primary-500 rounded-full flex items-center justify-center font-bold text-sm">
-                  {index + 1}
+            {['Take a clear photo of the plant', 'AI analyzes health and issues', 'Get organic solutions instantly']
+              .map((step, idx) => (
+              <div key={idx} className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center font-bold text-sm">
+                  {idx + 1}
                 </div>
                 <p className="text-gray-700">{step}</p>
               </div>
@@ -265,8 +360,7 @@ export default function PhotoAnalysis() {
 
         <div className="space-y-4">
           <button onClick={startCamera} className="btn-primary w-full">
-            <Camera size={24} />
-            Open Camera
+            <Camera size={24} /> Open Camera
           </button>
 
           <div className="text-center">
@@ -274,8 +368,7 @@ export default function PhotoAnalysis() {
           </div>
 
           <button onClick={() => fileInputRef.current?.click()} className="btn-secondary w-full">
-            <Upload size={24} />
-            Upload Photo
+            <Upload size={24} /> Upload Photo
           </button>
 
           <input
@@ -285,12 +378,6 @@ export default function PhotoAnalysis() {
             onChange={handleFileUpload}
             className="hidden"
           />
-        </div>
-
-        <div className="flex justify-center">
-          <div className="bg-primary-100 text-primary-500 px-4 py-2 rounded-full text-sm font-semibold">
-            Works Offline
-          </div>
         </div>
       </div>
     </div>
