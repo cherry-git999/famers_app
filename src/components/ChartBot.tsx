@@ -6,14 +6,17 @@ export default function ChartBot() {
     { sender: "bot", text: "Hello! 👋 I’m Kisan AI. How can I help you today?" },
   ]);
   const [input, setInput] = useState("");
+  const [bottomOffset, setBottomOffset] = useState(16); // initial bottom offset
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const firstRender = useRef(true);
+
+  const BOTTOM_NAV_HEIGHT = 56; // adjust according to your bottom nav
 
   const handleSend = () => {
     if (!input.trim()) return;
     const newMsg = { sender: "user", text: input };
     setMessages((prev) => [...prev, newMsg]);
 
-    // Simulated bot reply (connect to FastAPI backend here)
     setTimeout(() => {
       setMessages((prev) => [
         ...prev,
@@ -24,26 +27,46 @@ export default function ChartBot() {
     setInput("");
   };
 
-  // Auto-scroll to bottom when new messages appear
+  // Auto-scroll when new messages appear
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!firstRender.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      firstRender.current = false;
+    }
   }, [messages]);
+
+  // Adjust input position for mobile keyboard + bottom nav
+  useEffect(() => {
+    const handleResize = () => {
+      const vh = window.innerHeight;
+      const keyboardHeight = window.innerHeight < document.documentElement.clientHeight ? 80 : 0;
+      setBottomOffset(BOTTOM_NAV_HEIGHT + keyboardHeight + 16); // 16px padding
+    };
+    window.addEventListener("resize", handleResize);
+    handleResize(); // initial call
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   return (
     <div className="flex flex-col h-[100vh] bg-primary-50">
       {/* Header */}
-      <header className="bg-primary-600 text-white py-3 px-4 flex items-center justify-center shadow-md">
+      <header className="bg-primary-600 text-white py-3 px-4 flex items-center justify-center shadow-md sticky top-0 z-10">
         <h1 className="text-lg font-bold">Kisan AI Chatbot</h1>
       </header>
 
       {/* Chat Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 mb-[5rem]">
+      <div
+        className="flex-1 overflow-y-auto px-4 py-3 space-y-4"
+        style={{
+          maxHeight: `calc(100vh - 3rem - ${bottomOffset + 48}px)`, 
+          // 3rem: header height, 48px: input section height
+        }}
+      >
         {messages.map((msg, index) => (
           <div
             key={index}
-            className={`flex ${
-              msg.sender === "user" ? "justify-end" : "justify-start"
-            }`}
+            className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
               className={`max-w-xs md:max-w-md px-4 py-2 rounded-2xl shadow ${
@@ -63,8 +86,11 @@ export default function ChartBot() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Section (raised above bottom nav) */}
-      <div className="p-3 border-t bg-white flex items-center space-x-3 fixed bottom-16 left-0 w-full z-20">
+      {/* Input Section */}
+      <div
+        className="p-3 border-t bg-white flex items-center space-x-3 fixed left-0 w-full z-20"
+        style={{ bottom: `${bottomOffset}px` }}
+      >
         <input
           type="text"
           value={input}
