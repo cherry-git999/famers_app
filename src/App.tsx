@@ -12,6 +12,7 @@ import {
   User,
   Settings,
   LogOut,
+  MessageSquare,
 } from 'lucide-react';
 
 import PhotoAnalysis from './components/PhotoAnalysis';
@@ -23,8 +24,11 @@ import Tracking from './components/Tracking';
 import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import Dashboard from './components/Dashboard';
+import ChartBot from './components/ChartBot'; // ✅ Import your ChatBot page
 
+// ✅ Updated tabs — linked ChatBot component properly
 const tabs = [
+  { id: 'chatbot', label: 'AI Chat', icon: MessageSquare, component: ChartBot },
   { id: 'photo', label: 'Photo', icon: Camera, component: PhotoAnalysis },
   { id: 'guides', label: 'Guides', icon: BookOpen, component: Guides },
   { id: 'community', label: 'Community', icon: Users, component: Community },
@@ -33,7 +37,8 @@ const tabs = [
   { id: 'tracking', label: 'My Logs', icon: ClipboardList, component: Tracking },
 ];
 
-const bottomNavTabs = ['photo', 'calendar', 'tracking', 'community'];
+// ✅ Bottom navigation includes chatbot
+const bottomNavTabs = ['chatbot', 'photo', 'calendar', 'community'];
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -47,7 +52,6 @@ export default function App() {
   const [otpSent, setOtpSent] = useState(false);
   const [isSignup, setIsSignup] = useState(false);
 
-  // User data
   const [user, setUser] = useState({
     name: '',
     phone: '',
@@ -121,7 +125,6 @@ export default function App() {
     <div className="min-h-screen bg-primary-50 flex flex-col">
       {/* Top Navbar */}
       <header className="bg-primary-600 text-white flex items-center justify-between px-4 py-3 shadow-md relative">
-        {/* Hamburger on left */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           className="focus:outline-none order-1"
@@ -129,12 +132,10 @@ export default function App() {
           <Menu size={26} />
         </button>
 
-        {/* Centered Title */}
         <h1 className="text-lg font-bold absolute left-1/2 transform -translate-x-1/2">
           Kisan AI
         </h1>
 
-        {/* Profile Button on right */}
         <button
           onClick={() => setProfileOpen(true)}
           className="focus:outline-none order-3"
@@ -143,7 +144,7 @@ export default function App() {
         </button>
       </header>
 
-      {/* Sidebar (Menu) */}
+      {/* Sidebar */}
       {menuOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-40 z-40"
@@ -363,7 +364,7 @@ export default function App() {
         )}
       </div>
 
-      {/* Bottom Navigation */}
+      {/* ✅ Bottom Navigation */}
       <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 py-2 z-30">
         <div className="flex justify-around items-center max-w-md mx-auto">
           <button

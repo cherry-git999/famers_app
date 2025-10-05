@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, BookOpen, Users, Calendar, MapPin, ClipboardList, Sparkles, ArrowRight, Clock } from 'lucide-react';
+import { Camera, BookOpen, Users, Calendar, MapPin, ClipboardList, Sparkles, ArrowRight, Clock, MessageCircle } from 'lucide-react';
 
 interface DashboardProps {
   onFeatureSelect: (featureId: string) => void;
@@ -7,7 +7,7 @@ interface DashboardProps {
 }
 
 const features = [
-  { id: 'photo', icon: Camera, title: 'AI Photo Analysis', subtitle: 'Instant plant diagnosis', description: 'Take a photo and get AI-powered organic solutions', color: 'bg-gradient-to-br from-green-500 to-green-600', highlight: true },
+  { id: 'chatbot', icon: MessageCircle, title: 'AI Chat Bot', subtitle: 'Smart Farming Assistant', description: 'Ask questions and get AI-powered organic solutions instantly', color: 'bg-gradient-to-br from-pink-500 to-pink-600' },
   { id: 'guides', icon: BookOpen, title: 'Solutions & Guides', subtitle: 'Step-by-step help', description: 'Organic farming guides with audio support', color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
   { id: 'community', icon: Users, title: 'Community', subtitle: 'Connect with farmers', description: 'Share experiences and learn from others', color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
   { id: 'calendar', icon: Calendar, title: 'Advisory Calendar', subtitle: 'Plan your farming', description: 'Weather-based alerts and scheduling', color: 'bg-gradient-to-br from-orange-500 to-orange-600' },
@@ -46,7 +46,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
             const { latitude, longitude } = position.coords;
             setCoords({ lat: latitude, lon: longitude });
 
-          // const apiKey = "b9e51e729ddc2d801ba61197edd69b7f";
+          //  const apiKey = "b9e51e729ddc2d801ba61197edd69b7f";
             const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${apiKey}`;
             const weatherResp = await fetch(weatherUrl);
             if (!weatherResp.ok) throw new Error("Failed to fetch weather");
@@ -168,7 +168,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
         <div>
           <h2 className="text-lg font-bold text-primary-500 mb-4">All Features</h2>
           <div className="grid grid-cols-2 gap-4">
-            {features.filter(f => f.id !== 'photo').map((feature) => {
+            {features.map((feature) => {
               const Icon = feature.icon;
               return (
                 <button key={feature.id} onClick={() => onFeatureSelect(feature.id)} className="card hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 text-left p-4">
