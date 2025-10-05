@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Calendar as CalendarIcon, AlertTriangle, Sprout, Scissors, ChevronRight } from 'lucide-react';
 
+// === Mock Data (shifted to October 2025) ===
 const mockEvents = [
-  { id: 1, date: '2025-01-05', title: 'Plant Tomato Seedlings', type: 'planting', crop: 'Tomato' },
-  { id: 2, date: '2025-01-10', title: 'Fertilize Vegetables', type: 'maintenance', crop: 'Mixed' },
-  { id: 3, date: '2025-01-15', title: 'Harvest Okra', type: 'harvesting', crop: 'Okra' },
-  { id: 4, date: '2025-01-20', title: 'Prune Fruit Trees', type: 'maintenance', crop: 'Mango' },
-  { id: 5, date: '2025-01-25', title: 'Sow Spinach Seeds', type: 'planting', crop: 'Spinach' },
+  { id: 1, date: '2025-10-05', title: 'Plant Tomato Seedlings', type: 'planting', crop: 'Tomato' },
+  { id: 2, date: '2025-10-10', title: 'Fertilize Vegetables', type: 'maintenance', crop: 'Mixed' },
+  { id: 3, date: '2025-10-15', title: 'Harvest Okra', type: 'harvesting', crop: 'Okra' },
+  { id: 4, date: '2025-10-20', title: 'Prune Fruit Trees', type: 'maintenance', crop: 'Mango' },
+  { id: 5, date: '2025-10-25', title: 'Sow Spinach Seeds', type: 'planting', crop: 'Spinach' },
 ];
 
 const mockAlerts = [
@@ -15,26 +16,28 @@ const mockAlerts = [
     title: 'High Risk of Aphid Infestation',
     description: 'Warm and humid conditions favorable for aphids. Inspect plants regularly.',
     severity: 'high',
-    validUntil: '2025-01-08',
+    validUntil: '2025-10-08',
   },
   {
     id: 2,
     title: 'Late Blight Warning',
     description: 'Cool nights and morning dew may trigger late blight on tomatoes and potatoes.',
     severity: 'medium',
-    validUntil: '2025-01-12',
+    validUntil: '2025-10-12',
   },
   {
     id: 3,
     title: 'Favorable Planting Conditions',
     description: 'Soil temperature ideal for planting leafy greens this week.',
     severity: 'low',
-    validUntil: '2025-01-06',
+    validUntil: '2025-10-06',
   },
 ];
 
 export default function CalendarView() {
-  const [selectedDate, setSelectedDate] = useState(5);
+  const [selectedDate, setSelectedDate] = useState<number | null>(null);
+  const [showPopup, setShowPopup] = useState(true);
+  const [crop, setCrop] = useState('');
 
   const getEventIcon = (type: string) => {
     switch (type) {
@@ -58,27 +61,79 @@ export default function CalendarView() {
     }
   };
 
-  // Generate calendar days for current month
+  // Generate October 2025 calendar
   const generateCalendarDays = () => {
     const days = [];
-    for (let i = 1; i <= 31; i++) {
-      const hasEvent = mockEvents.some(event => {
-        const eventDay = parseInt(event.date.split('-')[2]);
-        return eventDay === i;
-      });
+    const year = 2025;
+    const month = 9; // October (0-indexed)
+    const firstDay = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    // Fill blanks before first day
+    for (let i = 0; i < firstDay; i++) {
+      days.push({ day: null, hasEvent: false });
+    }
+
+    // Fill actual days
+    for (let i = 1; i <= totalDays; i++) {
+      const hasEvent = mockEvents.some(event => parseInt(event.date.split('-')[2]) === i);
       days.push({ day: i, hasEvent });
     }
+
     return days;
   };
 
   const calendarDays = generateCalendarDays();
+
+  // Set today's date if in October 2025
+  useEffect(() => {
+    const today = new Date();
+    if (today.getMonth() === 9 && today.getFullYear() === 2025) {
+      setSelectedDate(today.getDate());
+    } else {
+      setSelectedDate(1);
+    }
+  }, []);
+
   const todaysEvents = mockEvents.filter(event => {
     const eventDay = parseInt(event.date.split('-')[2]);
     return eventDay === selectedDate;
   });
 
+  // === Crop selection popup ===
+  const handleCropSubmit = () => {
+    if (crop.trim() !== '') {
+      setShowPopup(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-primary-50">
+    <div className="min-h-screen bg-primary-50 relative">
+      {/* === Popup Modal with Blur === */}
+      {showPopup && (
+        <div className="fixed inset-0 z-50 flex justify-center items-center backdrop-blur-md bg-white/60">
+          <div className="bg-white rounded-2xl shadow-xl p-6 w-11/12 max-w-sm border border-primary-200">
+            <h2 className="text-xl font-bold text-primary-600 mb-3 text-center">🌾 Crop Selection</h2>
+            <p className="text-gray-600 text-sm mb-4 text-center">
+              Which crop are you growing this season?
+            </p>
+            <input
+              type="text"
+              value={crop}
+              onChange={(e) => setCrop(e.target.value)}
+              placeholder="Enter your crop (e.g., Tomato)"
+              className="w-full border border-primary-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 mb-4"
+            />
+            <button
+              onClick={handleCropSubmit}
+              className="w-full bg-primary-500 text-white py-2 rounded-lg font-semibold hover:bg-primary-600 transition"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
         <h1 className="text-2xl sm:text-3xl font-bold mb-2">Advisory Calendar</h1>
@@ -87,11 +142,12 @@ export default function CalendarView() {
         </p>
       </div>
 
+      {/* Main content */}
       <div className="max-w-2xl mx-auto p-4 space-y-6">
         {/* Calendar */}
         <div className="card">
-          <h2 className="text-xl font-bold text-primary-500 text-center mb-6">January 2025</h2>
-          
+          <h2 className="text-xl font-bold text-primary-500 text-center mb-6">October 2025</h2>
+
           {/* Week Days */}
           <div className="grid grid-cols-7 gap-1 mb-4">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
@@ -100,34 +156,43 @@ export default function CalendarView() {
               </div>
             ))}
           </div>
-          
+
           {/* Calendar Days */}
           <div className="grid grid-cols-7 gap-1">
-            {calendarDays.map((item) => (
+            {calendarDays.map((item, idx) => (
               <button
-                key={item.day}
-                onClick={() => setSelectedDate(item.day)}
+                key={idx}
+                disabled={!item.day}
+                onClick={() => item.day && setSelectedDate(item.day)}
                 className={`aspect-square flex flex-col items-center justify-center p-1 rounded-lg text-sm font-medium transition-colors ${
-                  selectedDate === item.day
-                    ? 'bg-primary-500 text-white'
-                    : 'hover:bg-primary-50 text-primary-500'
+                  item.day
+                    ? selectedDate === item.day
+                      ? 'bg-primary-500 text-white'
+                      : 'hover:bg-primary-50 text-primary-500'
+                    : 'opacity-0 cursor-default'
                 }`}
               >
-                <span>{item.day}</span>
-                {item.hasEvent && (
-                  <div className={`w-1.5 h-1.5 rounded-full mt-1 ${
-                    selectedDate === item.day ? 'bg-white' : 'bg-primary-500'
-                  }`} />
+                {item.day && (
+                  <>
+                    <span>{item.day}</span>
+                    {item.hasEvent && (
+                      <div
+                        className={`w-1.5 h-1.5 rounded-full mt-1 ${
+                          selectedDate === item.day ? 'bg-white' : 'bg-primary-500'
+                        }`}
+                      />
+                    )}
+                  </>
                 )}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Today's Events */}
+        {/* Events */}
         <div>
           <h2 className="text-lg font-bold text-primary-500 mb-4">
-            Events for January {selectedDate}
+            Events for October {selectedDate}
           </h2>
           {todaysEvents.length > 0 ? (
             <div className="space-y-3">
@@ -153,7 +218,7 @@ export default function CalendarView() {
           )}
         </div>
 
-        {/* Active Alerts */}
+        {/* Alerts */}
         <div>
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle size={24} className="text-red-500" />
@@ -168,10 +233,10 @@ export default function CalendarView() {
                   className={`p-4 rounded-lg border-2 ${styles.bg} ${styles.border}`}
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className={`font-bold ${styles.text} flex-1 mr-3`}>
-                      {alert.title}
-                    </h3>
-                    <span className={`px-2 py-1 rounded text-xs font-bold text-white ${styles.badge}`}>
+                    <h3 className={`font-bold ${styles.text} flex-1 mr-3`}>{alert.title}</h3>
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-bold text-white ${styles.badge}`}
+                    >
                       {alert.severity.toUpperCase()}
                     </span>
                   </div>
@@ -189,7 +254,7 @@ export default function CalendarView() {
         <div className="card bg-primary-100 border-2 border-primary-500">
           <h3 className="font-bold text-primary-500 mb-2">Did you know?</h3>
           <p className="text-primary-700 text-sm">
-            Planning your farming calendar helps optimize crop yields and prevents pest problems. 
+            Planning your farming calendar helps optimize crop yields and prevents pest problems.
             Check back daily for weather-based alerts!
           </p>
         </div>
