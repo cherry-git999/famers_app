@@ -114,7 +114,10 @@ export default function PhotoAnalysis() {
 
   const retakePhoto = () => {
     // stop any ongoing speech
-    stopTTS();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      setTtsStatus('idle');
+    }
     setCapturedImage(null);
     setAnalysisResult(null);
   };
@@ -128,57 +131,155 @@ export default function PhotoAnalysis() {
     return t;
   };
 
-  const startTTS = () => {
-    if (!analysisResult) return;
-    if (!('speechSynthesis' in window)) {
-      alert('Text-to-speech is not supported in this browser.');
+  const getBestVoice = () => {
+    const voices = window.speechSynthesis.getVoices();
+    console.log('Available voices:', voices.length);
+    
+    // Priority order for best voices (Windows/Chrome/Edge)
+    const voicePriority = [
+      'Microsoft Susan Desktop',  // Windows 11 best voice
+      'Microsoft Zira Desktop',   // Windows 10/11 good voice
+      'Microsoft Susan',          // Windows fallback
+      'Microsoft Zira',           // Windows fallback
+      'Google US English',        // Chrome best
+      'Samantha',                 // macOS good voice
+      'Karen',                    // macOS alternative
+      'Susan',                    // Generic Susan
+      'Zira'                      // Generic Zira
+    ];
+    
+    // Try to find voices in priority order
+    for (const voiceName of voicePriority) {
+      const voice = voices.find(v => v.name.includes(voiceName));
+      if (voice && voice.lang.startsWith('en')) {
+        console.log('Using high-quality voice:', voice.name);
+        return voice;
+      }
+    }
+    
+    // Fallback to any English female voice
+    const femaleVoices = voices.filter(voice => 
+      voice.lang.startsWith('en') && 
+      (voice.name.toLowerCase().includes('female') || 
+       voice.name.toLowerCase().includes('susan') || 
+       voice.name.toLowerCase().includes('samantha') ||
+       voice.name.toLowerCase().includes('zira') ||
+       voice.name.toLowerCase().includes('karen'))
+    );
+    
+    if (femaleVoices.length > 0) {
+      console.log('Using female voice:', femaleVoices[0].name);
+      return femaleVoices[0];
+    }
+    
+    // Final fallback to any English voice
+    const englishVoices = voices.filter(voice => voice.lang.startsWith('en'));
+    if (englishVoices.length > 0) {
+      console.log('Using English voice:', englishVoices[0].name);
+      return englishVoices[0];
+    }
+    
+    // Use default voice
+    console.log('Using default voice');
+    return voices[0] || null;
+  };
+
+  const toggleTTS = () => {
+    if (!analysisResult) {
+      console.log('No analysis result available for TTS');
       return;
     }
-    // if paused, resume instead of starting a new utterance
+    
+    if (!('speechSynthesis' in window)) {
+      alert('Text-to-speech is not supported in this browser. Please use Chrome, Firefox, or Edge.');
+      return;
+    }
+
+    console.log('TTS Status:', ttsStatus);
+
+    // If currently playing, pause it
+    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+      console.log('Pausing TTS');
+      window.speechSynthesis.pause();
+      setTtsStatus('paused');
+      return;
+    }
+
+    // If paused, resume it
     if (window.speechSynthesis.paused) {
+      console.log('Resuming TTS');
       window.speechSynthesis.resume();
       setTtsStatus('playing');
       return;
     }
 
-    // cancel anything already queued
+    // If idle or stopped, start new speech
+    console.log('Starting new TTS');
     window.speechSynthesis.cancel();
 
-    const utter = new SpeechSynthesisUtterance(buildReportText(analysisResult));
-    utter.lang = 'en-US';
-    utter.rate = 1;      // tweak if you need slower/faster
-    utter.pitch = 1;
+    const textToSpeak = buildReportText(analysisResult);
+    console.log('Text to speak:', textToSpeak);
 
-    utter.onstart = () => setTtsStatus('playing');
-    utter.onresume = () => setTtsStatus('playing');
-    utter.onpause = () => setTtsStatus('paused');
-    utter.onend = () => setTtsStatus('idle');
-    utter.onerror = () => setTtsStatus('idle');
+    const utter = new SpeechSynthesisUtterance(textToSpeak);
+    
+    // Wait for voices to load if needed
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        const voice = getBestVoice();
+        if (voice) {
+          utter.voice = voice;
+        }
+        configureUtterance(utter);
+      };
+    } else {
+      const voice = getBestVoice();
+      if (voice) {
+        utter.voice = voice;
+      }
+      configureUtterance(utter);
+    }
+  };
+
+  const configureUtterance = (utter: SpeechSynthesisUtterance) => {
+    utter.lang = 'en-US';
+    utter.rate = 0.8;      // Slower for better comprehension
+    utter.pitch = 1.0;     // Normal pitch
+    utter.volume = 1.0;    // Full volume
+
+    utter.onstart = () => {
+      console.log('TTS started');
+      setTtsStatus('playing');
+    };
+    utter.onresume = () => {
+      console.log('TTS resumed');
+      setTtsStatus('playing');
+    };
+    utter.onpause = () => {
+      console.log('TTS paused');
+      setTtsStatus('paused');
+    };
+    utter.onend = () => {
+      console.log('TTS ended');
+      setTtsStatus('idle');
+    };
+    utter.onerror = (event) => {
+      console.error('TTS error:', event.error);
+      setTtsStatus('idle');
+      alert(`Speech error: ${event.error}. Please try again or check your browser settings.`);
+    };
 
     utterRef.current = utter;
     window.speechSynthesis.speak(utter);
   };
 
-  const pauseTTS = () => {
-    if (!('speechSynthesis' in window)) return;
-    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-      window.speechSynthesis.pause();
-      setTtsStatus('paused');
-    }
-  };
-
-  const stopTTS = () => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    setTtsStatus('idle');
-  };
-
   // cleanup on unmount
   useEffect(() => {
     return () => {
-      stopTTS();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ---------------- UI ----------------
@@ -240,35 +341,33 @@ export default function PhotoAnalysis() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-primary-500">Analysis Result</h2>
 
-                {/* Controls: Play/Resume, Pause, Stop */}
+                {/* Single Toggle Button for Play/Pause */}
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={startTTS}
-                    className="flex items-center gap-2 px-3 py-2 bg-primary-100 rounded-md"
-                    title={ttsStatus === 'paused' ? 'Resume' : 'Listen'}
+                    onClick={toggleTTS}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                      ttsStatus === 'playing' 
+                        ? 'bg-red-100 text-red-700 hover:bg-red-200' 
+                        : 'bg-primary-100 text-primary-700 hover:bg-primary-200'
+                    }`}
+                    title={ttsStatus === 'playing' ? 'Pause Audio' : ttsStatus === 'paused' ? 'Resume Audio' : 'Play Audio'}
                   >
-                    {ttsStatus === 'paused' ? <Play size={18} /> : <Volume2 size={18} />}
-                    {ttsStatus === 'paused' ? 'Resume' : 'Listen'}
-                  </button>
-
-                  <button
-                    onClick={pauseTTS}
-                    className="flex items-center gap-2 px-3 py-2 bg-primary-50 rounded-md"
-                    disabled={ttsStatus !== 'playing'}
-                    title="Pause"
-                  >
-                    <Pause size={18} />
-                    Pause
-                  </button>
-
-                  <button
-                    onClick={stopTTS}
-                    className="flex items-center gap-2 px-3 py-2 bg-primary-50 rounded-md"
-                    disabled={ttsStatus === 'idle'}
-                    title="Stop"
-                  >
-                    <Square size={16} />
-                    Stop
+                    {ttsStatus === 'playing' ? (
+                      <>
+                        <Pause size={18} />
+                        Pause
+                      </>
+                    ) : ttsStatus === 'paused' ? (
+                      <>
+                        <Play size={18} />
+                        Resume
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={18} />
+                        Listen
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

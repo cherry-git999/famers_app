@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft } from 'lucide-react';
+import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft, Search } from 'lucide-react';
 
 const mockGuides = [
   {
@@ -36,35 +36,40 @@ const mockGuideDetails = {
       number: 1,
       title: 'Gather Materials',
       description: 'Collect neem oil, water, and a spray bottle. Use pure neem oil for best results.',
-      imageUrl: 'https://images.pexels.com/photos/4750274/pexels-photo-4750274.jpeg?auto=compress&cs=tinysrgb&w=600',
+      imageUrl:
+        'https://images.pexels.com/photos/4750274/pexels-photo-4750274.jpeg?auto=compress&cs=tinysrgb&w=600',
       hasAudio: true,
     },
     {
       number: 2,
       title: 'Mix Solution',
       description: 'Add 2 tablespoons of neem oil to 1 liter of water. Mix thoroughly.',
-      imageUrl: 'https://images.pexels.com/photos/7658355/pexels-photo-7658355.jpeg?auto=compress&cs=tinysrgb&w=600',
+      imageUrl:
+        'https://images.pexels.com/photos/7658355/pexels-photo-7658355.jpeg?auto=compress&cs=tinysrgb&w=600',
       hasAudio: true,
     },
     {
       number: 3,
       title: 'Add Soap (Optional)',
       description: 'Add a few drops of mild organic soap to help the oil mix with water.',
-      imageUrl: 'https://images.pexels.com/photos/4202459/pexels-photo-4202459.jpeg?auto=compress&cs=tinysrgb&w=600',
+      imageUrl:
+        'https://images.pexels.com/photos/4202459/pexels-photo-4202459.jpeg?auto=compress&cs=tinysrgb&w=600',
       hasAudio: true,
     },
     {
       number: 4,
       title: 'Apply to Plants',
       description: 'Spray on affected plants, covering both top and bottom of leaves.',
-      imageUrl: 'https://images.pexels.com/photos/4750271/pexels-photo-4750271.jpeg?auto=compress&cs=tinysrgb&w=600',
+      imageUrl:
+        'https://images.pexels.com/photos/4750271/pexels-photo-4750271.jpeg?auto=compress&cs=tinysrgb&w=600',
       hasAudio: true,
     },
     {
       number: 5,
       title: 'Repeat Treatment',
       description: 'Reapply every 7-10 days until pests are controlled.',
-      imageUrl: 'https://images.pexels.com/photos/6231827/pexels-photo-6231827.jpeg?auto=compress&cs=tinysrgb&w=600',
+      imageUrl:
+        'https://images.pexels.com/photos/6231827/pexels-photo-6231827.jpeg?auto=compress&cs=tinysrgb&w=600',
       hasAudio: true,
     },
   ],
@@ -74,12 +79,21 @@ export default function Guides() {
   const [selectedGuide, setSelectedGuide] = useState<number | null>(null);
   const [playingAudio, setPlayingAudio] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const categories = ['All', 'Pest Control', 'Soil Health', 'Planting', 'Harvesting'];
 
   const handlePlayAudio = (stepNumber: number) => {
     setPlayingAudio(playingAudio === stepNumber ? null : stepNumber);
   };
+
+  const filteredGuides = mockGuides.filter((guide) => {
+    const matchesCategory = selectedCategory === 'All' || guide.category === selectedCategory;
+    const matchesSearch =
+      guide.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      guide.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   if (selectedGuide) {
     return (
@@ -143,7 +157,9 @@ export default function Guides() {
                   >
                     <Play size={20} />
                     <span>
-                      {playingAudio === step.number ? 'Playing Audio (Telugu)' : 'Play Audio (Telugu)'}
+                      {playingAudio === step.number
+                        ? 'Playing Audio (Telugu)'
+                        : 'Play Audio (Telugu)'}
                     </span>
                   </button>
                 )}
@@ -179,6 +195,20 @@ export default function Guides() {
           <span className="font-semibold">All guides work offline</span>
         </div>
 
+        {/* 🔍 Search Bar */}
+        <div className="p-4 pb-0">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary-400" size={18} />
+            <input
+              type="text"
+              placeholder="Search guides..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-400 text-sm"
+            />
+          </div>
+        </div>
+
         {/* Categories */}
         <div className="p-4">
           <h2 className="text-lg font-bold text-primary-500 mb-3">Browse by Category</h2>
@@ -202,39 +232,45 @@ export default function Guides() {
         {/* Guides List */}
         <div className="px-4 space-y-3">
           <h2 className="text-lg font-bold text-primary-500 mb-3">Popular Guides</h2>
-          {mockGuides.map((guide) => (
-            <button
-              key={guide.id}
-              onClick={() => setSelectedGuide(guide.id)}
-              className="w-full card hover:shadow-md transition-shadow text-left"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <BookOpen size={28} className="text-primary-500" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-primary-500 mb-1">{guide.title}</h3>
-                  <p className="text-gray-600 text-sm mb-2">{guide.description}</p>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
-                      {guide.category}
-                    </span>
-                    <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
-                      {guide.steps} steps
-                    </span>
-                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                      guide.difficulty === 'Easy' 
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-yellow-100 text-yellow-700'
-                    }`}>
-                      {guide.difficulty}
-                    </span>
+          {filteredGuides.length > 0 ? (
+            filteredGuides.map((guide) => (
+              <button
+                key={guide.id}
+                onClick={() => setSelectedGuide(guide.id)}
+                className="w-full card hover:shadow-md transition-shadow text-left"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <BookOpen size={28} className="text-primary-500" />
                   </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-primary-500 mb-1">{guide.title}</h3>
+                    <p className="text-gray-600 text-sm mb-2">{guide.description}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
+                        {guide.category}
+                      </span>
+                      <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
+                        {guide.steps} steps
+                      </span>
+                      <span
+                        className={`px-2 py-1 rounded text-xs font-semibold ${
+                          guide.difficulty === 'Easy'
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-yellow-100 text-yellow-700'
+                        }`}
+                      >
+                        {guide.difficulty}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight size={20} className="text-secondary-500 flex-shrink-0" />
                 </div>
-                <ChevronRight size={20} className="text-secondary-500 flex-shrink-0" />
-              </div>
-            </button>
-          ))}
+              </button>
+            ))
+          ) : (
+            <p className="text-center text-gray-500 text-sm">No guides found matching your search.</p>
+          )}
         </div>
       </div>
     </div>

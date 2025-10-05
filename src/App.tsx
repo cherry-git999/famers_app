@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Camera,
   BookOpen,
   Users,
   Calendar,
@@ -13,6 +12,7 @@ import {
   Settings,
   LogOut,
   MessageSquare,
+  ScanLine, 
 } from 'lucide-react';
 
 import PhotoAnalysis from './components/PhotoAnalysis';
@@ -24,12 +24,11 @@ import Tracking from './components/Tracking';
 import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import Dashboard from './components/Dashboard';
-import ChartBot from './components/ChartBot'; // ✅ Import your ChatBot page
+import ChartBot from './components/ChartBot'; 
 
-// ✅ Updated tabs — linked ChatBot component properly
 const tabs = [
   { id: 'chatbot', label: 'AI Chat', icon: MessageSquare, component: ChartBot },
-  { id: 'photo', label: 'Photo', icon: Camera, component: PhotoAnalysis },
+  { id: 'photo', label: 'Scanner', icon: ScanLine, component: PhotoAnalysis }, 
   { id: 'guides', label: 'Guides', icon: BookOpen, component: Guides },
   { id: 'community', label: 'Community', icon: Users, component: Community },
   { id: 'calendar', label: 'Calendar', icon: Calendar, component: CalendarView },
@@ -37,8 +36,7 @@ const tabs = [
   { id: 'tracking', label: 'My Logs', icon: ClipboardList, component: Tracking },
 ];
 
-// ✅ Bottom navigation includes chatbot
-const bottomNavTabs = ['chatbot', 'photo', 'calendar', 'community'];
+const bottomNavTabs = ['chatbot', 'photo', 'suppliers', 'community'];
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -66,6 +64,13 @@ export default function App() {
     crops: '',
     type: '',
   });
+
+  // Language options for sidebar
+  const languageOptions = [
+    { value: 'English', label: 'English' },
+    { value: 'Telugu', label: 'Telugu' },
+    { value: 'Hindi', label: 'Hindi' },
+  ];
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -194,6 +199,24 @@ export default function App() {
                   </li>
                 );
               })}
+              {/* ✅ Language selection in sidebar */}
+              <li className="mt-6">
+                <div className="flex items-center space-x-2 mb-2">
+                  <Settings size={16} />
+                  <span className="font-semibold">Language</span>
+                </div>
+                <select
+                  value={selectedLanguage}
+                  onChange={(e) => setSelectedLanguage(e.target.value)}
+                  className="w-full border rounded-lg p-2"
+                >
+                  {languageOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </li>
             </ul>
           </div>
         </div>
@@ -323,21 +346,6 @@ export default function App() {
                 <p><strong>Phone:</strong> {user.phone}</p>
                 <p><strong>Crops:</strong> {user.crops}</p>
                 <p><strong>Farming Type:</strong> {user.type}</p>
-
-                <div className="mt-4 border-t pt-3">
-                  <h3 className="text-sm font-semibold flex items-center space-x-2">
-                    <Settings size={16} /> <span>Language</span>
-                  </h3>
-                  <select
-                    value={selectedLanguage}
-                    onChange={(e) => setSelectedLanguage(e.target.value)}
-                    className="w-full border rounded-lg p-2 mt-2"
-                  >
-                    <option value="English">English</option>
-                    <option value="Telugu">Telugu</option>
-                    <option value="Hindi">Hindi</option>
-                  </select>
-                </div>
 
                 <button
                   onClick={handleLogout}
