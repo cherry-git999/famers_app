@@ -87,31 +87,33 @@ export default function ChartBot() {
       </div>
 
       {/* Input Section */}
-      <div
-        className="p-3 border-t bg-white flex items-center space-x-3 fixed left-0 w-full z-20"
-        style={{ bottom: `${bottomOffset}px` }}
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your message..."
-          className="flex-1 border rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
-        />
-        <button
-          onClick={() => alert("Voice input feature coming soon! 🎙️")}
-          className="p-2 bg-gray-100 rounded-full hover:bg-gray-200"
-        >
-          <Mic size={22} className="text-primary-600" />
-        </button>
-        <button
-          onClick={handleSend}
-          className="p-2 bg-primary-600 text-white rounded-full hover:bg-primary-700"
-        >
-          <Send size={22} />
-        </button>
-      </div>
+<div
+  className="p-3 border-t bg-white flex items-center space-x-2 fixed left-0 w-full z-20"
+  style={{ bottom: `${bottomOffset}px` }}
+>
+  <input
+    type="text"
+    value={input}
+    onChange={(e) => setInput(e.target.value)}
+    placeholder="Type your message..."
+    className="flex-1 border rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-0"
+    onKeyDown={(e) => e.key === "Enter" && handleSend()}
+    style={{ maxWidth: 'calc(100% - 96px)' }} 
+    // 96px = approx width of Mic + Send + spacing
+  />
+  <button
+    onClick={() => alert("Voice input feature coming soon! 🎙️")}
+    className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 flex-shrink-0"
+  >
+    <Mic size={22} className="text-primary-600" />
+  </button>
+  <button
+    onClick={handleSend}
+    className="p-2 bg-primary-600 text-white rounded-full hover:bg-primary-700 flex-shrink-0"
+  >
+    <Send size={22} />
+  </button>
+</div>
     </div>
   );
 }
