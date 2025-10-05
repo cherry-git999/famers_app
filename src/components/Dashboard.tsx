@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, BookOpen, Users, Calendar, MapPin, ClipboardList, Sparkles, ArrowRight, Clock, MessageCircle } from 'lucide-react';
+import {
+  Camera,
+  BookOpen,
+  Users,
+  Calendar,
+  MapPin,
+  ClipboardList,
+  Sparkles,
+  ArrowRight,
+  Clock,
+  MessageCircle,
+  ScanLine, // ✅ Import the scanner icon
+} from 'lucide-react';
 
 interface DashboardProps {
   onFeatureSelect: (featureId: string) => void;
@@ -33,30 +45,36 @@ const getSubtitle = (language: string) => {
 
 export default function Dashboard({ onFeatureSelect, selectedLanguage }: DashboardProps) {
   const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
-  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [time, setTime] = useState<string>("");
+  const [timeInfo, setTimeInfo] = useState<{ time: string; day: string; date: string }>({
+    time: '',
+    day: '',
+    date: '',
+  });
 
   // Fetch weather + area
   useEffect(() => {
-    if ("geolocation" in navigator) {
+    if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           try {
             const { latitude, longitude } = position.coords;
-            setCoords({ lat: latitude, lon: longitude });
 
-          //  const apiKey = "b9e51e729ddc2d801ba61197edd69b7f";
+           // const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
             const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${apiKey}`;
             const weatherResp = await fetch(weatherUrl);
-            if (!weatherResp.ok) throw new Error("Failed to fetch weather");
+            if (!weatherResp.ok) throw new Error('Failed to fetch weather');
             const weatherData = await weatherResp.json();
 
-            // Reverse Geocoding for area
             const geoUrl = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
             const geoResp = await fetch(geoUrl);
             const geoData = await geoResp.json();
-            const area = geoData.address.suburb || geoData.address.village || geoData.address.town || geoData.address.city || "";
+            const area =
+              geoData.address.suburb ||
+              geoData.address.village ||
+              geoData.address.town ||
+              geoData.address.city ||
+              '';
 
             setWeather({
               temp: weatherData.main.temp,
@@ -65,21 +83,24 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
               area,
             });
           } catch (err) {
-            setError("Unable to fetch weather/location data");
+            setError('Unable to fetch weather/location data');
           }
         },
-        () => setError("Location access denied")
+        () => setError('Location access denied')
       );
     } else {
-      setError("Geolocation not supported");
+      setError('Geolocation not supported');
     }
   }, []);
 
-  // Update time every second
+  // Update time, day, and date every second
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      setTime(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const day = now.toLocaleDateString([], { weekday: 'long' });
+      const date = now.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+      setTimeInfo({ time, day, date });
     };
     updateClock();
     const interval = setInterval(updateClock, 1000);
@@ -96,16 +117,19 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
 
           {/* 📍 Location + Time block */}
           {weather && (
-            <div className="bg-white bg-opacity-20 rounded-lg p-4 mb-6 flex items-center justify-between shadow-md">
-              <div>
+            <div className="bg-white bg-opacity-20 rounded-lg p-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between shadow-md">
+              <div className="mb-3 sm:mb-0">
                 <p className="text-lg font-semibold">
-                  📍 {weather.area ? `${weather.area}, ` : ""}{weather.city}, {weather.country}
+                  📍 {weather.area ? `${weather.area}, ` : ''}{weather.city}, {weather.country}
                 </p>
                 <p className="text-sm text-primary-100">Your current location</p>
               </div>
-              <div className="flex items-center gap-2 text-primary-50">
-                <Clock size={18} />
-                <span className="text-lg font-semibold">{time}</span>
+              <div className="flex flex-col sm:items-end text-primary-50">
+                <div className="flex items-center gap-2">
+                  <Clock size={18} />
+                  <span className="text-lg font-semibold">{timeInfo.time}</span>
+                </div>
+                <p className="text-sm text-primary-100">{timeInfo.day}, {timeInfo.date}</p>
               </div>
             </div>
           )}
@@ -116,7 +140,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
               {weather ? (
                 <>
                   <div className="text-xl font-bold">{Math.round(weather.temp)}°C</div>
-                  <div className="text-xs text-primary-100 mt-1">Weather</div>
+                  <div className="text-xs text-primary-100 mt-1">Cloudy</div>
                 </>
               ) : error ? (
                 <div className="text-xs text-red-200">{error}</div>
@@ -143,16 +167,23 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
           <h2 className="text-lg font-bold text-primary-500 mb-3 flex items-center gap-2">
             <Sparkles size={20} className="text-yellow-500" /> Featured
           </h2>
-          <button onClick={() => onFeatureSelect('photo')} className="w-full relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95">
+          <button
+            onClick={() => onFeatureSelect('photo')}
+            className="w-full relative overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95"
+          >
             <div className="bg-gradient-to-br from-green-500 to-green-600 p-6 text-white">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-16 h-16 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center">
-                  <Camera size={32} />
+                  <ScanLine size={32} className="text-white" /> {/* ✅ Scanner icon */}
                 </div>
-                <div className="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">AI POWERED</div>
+                <div className="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">
+                  AI POWERED
+                </div>
               </div>
               <h3 className="text-2xl font-bold mb-2">AI Photo Analysis</h3>
-              <p className="text-green-100 mb-4">Take a photo and get instant organic solutions powered by AI</p>
+              <p className="text-green-100 mb-4">
+                Take a photo and get instant organic solutions powered by AI
+              </p>
               <div className="flex items-center gap-2 text-green-100">
                 <span className="font-semibold">Try it now</span>
                 <ArrowRight size={20} />
@@ -171,7 +202,11 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
-                <button key={feature.id} onClick={() => onFeatureSelect(feature.id)} className="card hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 text-left p-4">
+                <button
+                  key={feature.id}
+                  onClick={() => onFeatureSelect(feature.id)}
+                  className="card hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 text-left p-4"
+                >
                   <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-3`}>
                     <Icon size={24} className="text-white" />
                   </div>
@@ -190,7 +225,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
             <Sparkles size={20} /> Daily Tip
           </h3>
           <p className="text-primary-700 text-sm">
-            Morning is the best time to inspect your plants for pests and diseases. 
+            Morning is the best time to inspect your plants for pests and diseases.
             Early detection leads to better organic treatment outcomes!
           </p>
         </div>
