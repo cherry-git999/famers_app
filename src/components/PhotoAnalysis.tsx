@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, X, Leaf, Upload, Volume2, Pause, Play, Square } from 'lucide-react';
+import { Camera, X, Leaf, Upload, Volume2, Pause, Play } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
@@ -16,7 +16,6 @@ export default function PhotoAnalysis() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ---- TTS state/refs ----
   const [ttsStatus, setTtsStatus] = useState<TtsStatus>('idle');
   const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
 
@@ -77,212 +76,82 @@ export default function PhotoAnalysis() {
     reader.readAsDataURL(file);
   };
 
-  // ---- Simulated Analysis + Save to backend ----
+  // ---- Simulated Analysis ----
   const analyzeImage = (image: string) => {
     setAnalyzing(true);
     setTimeout(async () => {
       const result = {
-        plantType: 'Tomato Plant',
-        health: 'Fair',
-        issues: ['Early Blight detected on lower leaves', 'Slight nitrogen deficiency'],
-        recommendations: [
-          'Remove affected leaves immediately',
-          'Apply neem oil solution',
-          'Add organic compost for nitrogen',
+        title: "Smart Crop Diagnosis",
+        crop: "Rice / Paddy",
+        disease: "Rice Blast",
+        commonName: "Rice Blast / Leaf Blast",
+        scientificName: "Magnaporthe oryzae",
+        symptoms: [
+          "Diamond or spindle-shaped gray spots with brown borders on leaves.",
+          "Severe infection leads to drying and leaf death.",
+          "Neck blast appears on panicle neck, causing unfilled grains.",
+        ],
+        spread: "Airborne spores, rain splash, and infected seeds.",
+        organicSolutions: [
+          {
+            name: "Neem Oil Spray",
+            content: `Ingredients: 5 kg of fresh, shade-dried neem kernels, 10 liters of water, 100 g of neutral soap (e.g., khadi soap).
+Preparation:
+• Gently pound the neem kernels to get a coarse powder. Do not crush excessively, as this can release the oil.
+• Put the powder in a muslin cloth pouch and soak it overnight in 10 liters of water.
+• In the morning, squeeze and knead the pouch to extract the milky-white liquid.
+• Dissolve 100 g of soap in warm water and add it to the neem extract. This acts as an emulsifier and sticker.
+• Dilute with water to make 100 liters of 5% NSKE spray.
+Application: Spray directly on the crop in late afternoon.`,
+          },
+          {
+            name: "Garlic and Chilli Spray",
+            content: `Ingredients: 100 g garlic, 50 g chili peppers, 10 ml mild liquid soap, and 1 liter of water.
+Preparation:
+• Crush the garlic and chili peppers and mix with a little water.
+• Strain the mixture and add liquid soap.
+Application: Spray on affected plants to repel pests, especially aphids.`,
+          },
+        ],
+        traditionalSolutions: [
+          {
+            name: "Tulsi and Bael",
+            content:
+              "When sprayed on infected fields, they can lead to significant recovery.",
+          },
+          {
+            name: "Cow’s Urine",
+            content:
+              "Soaking paddy seeds in diluted cow's urine before sowing helps reduce rice blast and leaf spot diseases.",
+          },
+        ],
+        problemCause: `High humidity, frequent rain, and prolonged leaf wetness help the fungus spread.
+• Humidity: 90%+
+• Temperature: 25–28°C
+• Weather: Cloudy skies and frequent rainfall
+• Soil Fertility: High nitrogen (especially ammonium sulfate) promotes the disease.`,
+        preventiveMeasures: [
+          "Remove crop residues and weeds.",
+          "Maintain proper water management (avoid stress).",
+          "Ensure proper plant spacing for air circulation.",
+          "Timely sowing to avoid peak disease conditions.",
+          "Apply organic/bioagents (Neem, Panchagavya, Trichoderma).",
+          "Regular monitoring and remove infected plants.",
         ],
       };
       setAnalysisResult(result);
       setAnalyzing(false);
-
-      try {
-        await fetch(`${API_BASE}/analyses`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image_url: image,
-            plant_type: result.plantType,
-            health: result.health,
-            issues: result.issues,
-            recommendations: result.recommendations,
-          }),
-        });
-      } catch (err) {
-        console.error('Failed to save analysis', err);
-      }
     }, 1500);
   };
 
   const retakePhoto = () => {
-    // stop any ongoing speech
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setTtsStatus('idle');
-    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setTtsStatus('idle');
     setCapturedImage(null);
     setAnalysisResult(null);
   };
 
-  // ---- TTS helpers ----
-  const buildReportText = (res: any) => {
-    if (!res) return '';
-    let t = `Analysis result. Plant: ${res.plantType}. Health: ${res.health}. `;
-    if (res.issues?.length) t += `Issues detected: ${res.issues.join(', ')}. `;
-    if (res.recommendations?.length) t += `Recommended actions: ${res.recommendations.join(', ')}.`;
-    return t;
-  };
-
-  const getBestVoice = () => {
-    const voices = window.speechSynthesis.getVoices();
-    console.log('Available voices:', voices.length);
-    
-    // Priority order for best voices (Windows/Chrome/Edge)
-    const voicePriority = [
-      'Microsoft Susan Desktop',  // Windows 11 best voice
-      'Microsoft Zira Desktop',   // Windows 10/11 good voice
-      'Microsoft Susan',          // Windows fallback
-      'Microsoft Zira',           // Windows fallback
-      'Google US English',        // Chrome best
-      'Samantha',                 // macOS good voice
-      'Karen',                    // macOS alternative
-      'Susan',                    // Generic Susan
-      'Zira'                      // Generic Zira
-    ];
-    
-    // Try to find voices in priority order
-    for (const voiceName of voicePriority) {
-      const voice = voices.find(v => v.name.includes(voiceName));
-      if (voice && voice.lang.startsWith('en')) {
-        console.log('Using high-quality voice:', voice.name);
-        return voice;
-      }
-    }
-    
-    // Fallback to any English female voice
-    const femaleVoices = voices.filter(voice => 
-      voice.lang.startsWith('en') && 
-      (voice.name.toLowerCase().includes('female') || 
-       voice.name.toLowerCase().includes('susan') || 
-       voice.name.toLowerCase().includes('samantha') ||
-       voice.name.toLowerCase().includes('zira') ||
-       voice.name.toLowerCase().includes('karen'))
-    );
-    
-    if (femaleVoices.length > 0) {
-      console.log('Using female voice:', femaleVoices[0].name);
-      return femaleVoices[0];
-    }
-    
-    // Final fallback to any English voice
-    const englishVoices = voices.filter(voice => voice.lang.startsWith('en'));
-    if (englishVoices.length > 0) {
-      console.log('Using English voice:', englishVoices[0].name);
-      return englishVoices[0];
-    }
-    
-    // Use default voice
-    console.log('Using default voice');
-    return voices[0] || null;
-  };
-
-  const toggleTTS = () => {
-    if (!analysisResult) {
-      console.log('No analysis result available for TTS');
-      return;
-    }
-    
-    if (!('speechSynthesis' in window)) {
-      alert('Text-to-speech is not supported in this browser. Please use Chrome, Firefox, or Edge.');
-      return;
-    }
-
-    console.log('TTS Status:', ttsStatus);
-
-    // If currently playing, pause it
-    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-      console.log('Pausing TTS');
-      window.speechSynthesis.pause();
-      setTtsStatus('paused');
-      return;
-    }
-
-    // If paused, resume it
-    if (window.speechSynthesis.paused) {
-      console.log('Resuming TTS');
-      window.speechSynthesis.resume();
-      setTtsStatus('playing');
-      return;
-    }
-
-    // If idle or stopped, start new speech
-    console.log('Starting new TTS');
-    window.speechSynthesis.cancel();
-
-    const textToSpeak = buildReportText(analysisResult);
-    console.log('Text to speak:', textToSpeak);
-
-    const utter = new SpeechSynthesisUtterance(textToSpeak);
-    
-    // Wait for voices to load if needed
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length === 0) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        const voice = getBestVoice();
-        if (voice) {
-          utter.voice = voice;
-        }
-        configureUtterance(utter);
-      };
-    } else {
-      const voice = getBestVoice();
-      if (voice) {
-        utter.voice = voice;
-      }
-      configureUtterance(utter);
-    }
-  };
-
-  const configureUtterance = (utter: SpeechSynthesisUtterance) => {
-    utter.lang = 'en-US';
-    utter.rate = 0.8;      // Slower for better comprehension
-    utter.pitch = 1.0;     // Normal pitch
-    utter.volume = 1.0;    // Full volume
-
-    utter.onstart = () => {
-      console.log('TTS started');
-      setTtsStatus('playing');
-    };
-    utter.onresume = () => {
-      console.log('TTS resumed');
-      setTtsStatus('playing');
-    };
-    utter.onpause = () => {
-      console.log('TTS paused');
-      setTtsStatus('paused');
-    };
-    utter.onend = () => {
-      console.log('TTS ended');
-      setTtsStatus('idle');
-    };
-    utter.onerror = (event) => {
-      console.error('TTS error:', event.error);
-      setTtsStatus('idle');
-      alert(`Speech error: ${event.error}. Please try again or check your browser settings.`);
-    };
-
-    utterRef.current = utter;
-    window.speechSynthesis.speak(utter);
-  };
-
-  // cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
-  // ---------------- UI ----------------
+  // ---- UI ----
   if (showCamera) {
     return (
       <div className="fixed inset-0 bg-black z-50">
@@ -318,7 +187,7 @@ export default function PhotoAnalysis() {
   if (capturedImage && analyzing) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center relative">
-        <img src={capturedImage} alt="Captured plant" className="w-full h-full object-cover opacity-40" />
+        <img src={capturedImage} alt="Captured" className="w-full h-full object-cover opacity-40" />
         <div className="absolute inset-0 flex items-center justify-center bg-primary-50 bg-opacity-90">
           <div className="text-center">
             <Leaf size={48} className="text-primary-500 mx-auto mb-4 animate-pulse" />
@@ -338,84 +207,68 @@ export default function PhotoAnalysis() {
 
           <div className="p-4 space-y-6">
             <div className="card">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold text-primary-500">Analysis Result</h2>
+              <h2 className="text-2xl font-bold text-primary-600 mb-4">
+                🌾 {analysisResult.title}
+              </h2>
 
-                {/* Single Toggle Button for Play/Pause */}
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={toggleTTS}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-                      ttsStatus === 'playing' 
-                        ? 'bg-red-100 text-red-700 hover:bg-red-200' 
-                        : 'bg-primary-100 text-primary-700 hover:bg-primary-200'
-                    }`}
-                    title={ttsStatus === 'playing' ? 'Pause Audio' : ttsStatus === 'paused' ? 'Resume Audio' : 'Play Audio'}
-                  >
-                    {ttsStatus === 'playing' ? (
-                      <>
-                        <Pause size={18} />
-                        Pause
-                      </>
-                    ) : ttsStatus === 'paused' ? (
-                      <>
-                        <Play size={18} />
-                        Resume
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 size={18} />
-                        Listen
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+              <p><strong>Crop Identified:</strong> {analysisResult.crop}</p>
+              <p><strong>Disease Detected:</strong> {analysisResult.disease}</p>
+              <p><strong>Common Name:</strong> {analysisResult.commonName}</p>
+              <p><strong>Scientific Name:</strong> {analysisResult.scientificName}</p>
 
-              <div className="space-y-4 mt-2">
-                <div>
-                  <p className="text-sm text-secondary-500 mb-1">Plant Identified:</p>
-                  <p className="text-lg font-semibold">{analysisResult.plantType}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-secondary-500 mb-1">Overall Health:</p>
-                  <p
-                    className={`text-lg font-semibold ${
-                      analysisResult.health === 'Good'
-                        ? 'text-green-600'
-                        : analysisResult.health === 'Fair'
-                        ? 'text-yellow-600'
-                        : 'text-red-600'
-                    }`}
-                  >
-                    {analysisResult.health}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Issues Detected:</h3>
-                  <ul className="space-y-2">
-                    {analysisResult.issues.map((issue: string, i: number) => (
-                      <li key={i} className="flex gap-2">
-                        <span className="text-red-500">•</span>
-                        <span>{issue}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Organic Solutions:</h3>
-                  <div className="space-y-2">
-                    {analysisResult.recommendations.map((rec: string, i: number) => (
-                      <div key={i} className="bg-primary-100 p-2 rounded flex gap-2">
-                        <span className="bg-primary-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
-                          {i + 1}
-                        </span>
-                        <span>{rec}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <details className="mt-3 bg-primary-100 p-3 rounded-lg">
+                <summary className="cursor-pointer font-semibold text-primary-700">Symptoms</summary>
+                <ul className="list-disc pl-6 mt-2">
+                  {analysisResult.symptoms.map((s: string, i: number) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </details>
+
+              <details className="mt-3 bg-primary-100 p-3 rounded-lg">
+                <summary className="cursor-pointer font-semibold text-primary-700">Mode of Spread</summary>
+                <p className="mt-2">{analysisResult.spread}</p>
+              </details>
+
+              <details className="mt-3 bg-primary-100 p-3 rounded-lg">
+                <summary className="cursor-pointer font-semibold text-primary-700">Organic Solutions</summary>
+                <ul className="mt-2 space-y-2">
+                  {analysisResult.organicSolutions.map((sol: any, i: number) => (
+                    <details key={i} className="bg-white rounded p-2">
+                      <summary className="font-semibold text-primary-600 cursor-pointer">
+                        {i + 1}. {sol.name}
+                      </summary>
+                      <p className="mt-2 text-sm whitespace-pre-line">{sol.content}</p>
+                    </details>
+                  ))}
+                </ul>
+              </details>
+
+              <details className="mt-3 bg-primary-100 p-3 rounded-lg">
+                <summary className="cursor-pointer font-semibold text-primary-700">Traditional Solutions</summary>
+                {analysisResult.traditionalSolutions.map((t: any, i: number) => (
+                  <details key={i} className="bg-white rounded p-2 mt-2">
+                    <summary className="font-semibold text-primary-600 cursor-pointer">
+                      {i + 1}. {t.name}
+                    </summary>
+                    <p className="mt-2 text-sm">{t.content}</p>
+                  </details>
+                ))}
+              </details>
+
+              <details className="mt-3 bg-primary-100 p-3 rounded-lg">
+                <summary className="cursor-pointer font-semibold text-primary-700">Why did the Problem Arise?</summary>
+                <p className="mt-2 whitespace-pre-line">{analysisResult.problemCause}</p>
+              </details>
+
+              <details className="mt-3 bg-primary-100 p-3 rounded-lg">
+                <summary className="cursor-pointer font-semibold text-primary-700">Preventive Measures</summary>
+                <ul className="list-disc pl-6 mt-2">
+                  {analysisResult.preventiveMeasures.map((p: string, i: number) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+              </details>
             </div>
 
             <button onClick={retakePhoto} className="btn-primary w-full flex gap-2 justify-center">
