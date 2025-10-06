@@ -22,6 +22,7 @@ export default function PhotoAnalysis() {
     "idle"
   );
   const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const isSpeakingRef = useRef(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -110,15 +111,7 @@ Put the powder in a muslin cloth pouch and soak it overnight in 10 liters of wat
 In the morning, squeeze and knead the pouch to extract the milky-white liquid.
 Dissolve 100 g of soap in a small amount of warm water and add it to the neem extract. This acts as an emulsifier and sticker.
 Dilute the mixture with more water to make 100 liters of 5% NSKE spray.
-Application: Spray directly into the maize whorl, preferably in the late afternoon, as sunlight can degrade the active compounds.`,
-          },
-          {
-            name: "Garlic and Chilli spray",
-            content: `Ingredients: 100 g garlic, 50 g chili peppers, 10 ml mild liquid soap, and 1 liter of water.
-Preparation: Crush the garlic and chili peppers and mix with a little water.
-Strain the mixture through a muslin cloth.
-Add the liquid soap to the strained liquid and dilute with water.
-Application: Spray on affected plants to repel pests, especially aphids.`,
+Application: Spray directly into the maize whorl, preferably in the late afternoon.`,
           },
         ],
         traditionalSolutions: [
@@ -130,23 +123,23 @@ Application: Spray on affected plants to repel pests, especially aphids.`,
           {
             name: "Cow's urine",
             content:
-              "Soaking paddy seeds in diluted cow's urine before sowing is a traditional practice believed to reduce the incidence of rice blast and leaf spot diseases.",
+              "Soaking paddy seeds in diluted cow's urine before sowing reduces the incidence of rice blast.",
           },
         ],
         causes: [
-          "High humidity, frequent rain, and prolonged leaf wetness are ideal for the fungus to infect and spread.",
-          "Humidity: High relative humidity (90% and above) and wet leaves.",
-          "Temperature: Optimal growth occurs between 25-28°C.",
+          "High humidity, frequent rain, and prolonged leaf wetness help fungus spread.",
+          "Humidity: 90% and above with wet leaves.",
+          "Temperature: 25–28°C optimal.",
           "Weather: Cloudy skies and frequent rainfall.",
-          "Soil Fertility: High nitrogen levels, particularly from ammonium sulfate, promote the disease.",
+          "Soil Fertility: High nitrogen levels promote the disease.",
         ],
         preventiveMeasures: [
           "Remove crop residues and weeds.",
-          "Maintain proper water management (avoid water stress).",
-          "Ensure proper plant spacing for air circulation.",
-          "Timely sowing to avoid peak disease conditions.",
-          "Apply organic/bioagents (Neem, Panchagavya, Trichoderma).",
-          "Regular monitoring and remove infected plants.",
+          "Proper water management.",
+          "Ensure spacing for air circulation.",
+          "Timely sowing to avoid disease peaks.",
+          "Apply Neem or Trichoderma sprays.",
+          "Regular monitoring; remove infected plants.",
         ],
       };
       setAnalysisResult(result);
@@ -155,7 +148,7 @@ Application: Spray on affected plants to repel pests, especially aphids.`,
   };
 
   const retakePhoto = () => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
     setTtsStatus("idle");
     setCapturedImage(null);
     setAnalysisResult(null);
@@ -165,43 +158,67 @@ Application: Spray on affected plants to repel pests, especially aphids.`,
     setOpenSection(openSection === section ? null : section);
   };
 
-  // ---- TTS ----
+  // ---- FIXED TTS (MOBILE FRIENDLY) ----
   const toggleTTS = () => {
     if (!analysisResult) return;
     if (!("speechSynthesis" in window)) return alert("Browser not supported");
 
+    const synth = window.speechSynthesis;
+
+    // Ensure no overlapping voices
+    synth.cancel();
+
     if (ttsStatus === "playing") {
-      window.speechSynthesis.pause();
+      synth.pause();
       setTtsStatus("paused");
-      return;
-    }
-    if (ttsStatus === "paused") {
-      window.speechSynthesis.resume();
-      setTtsStatus("playing");
+      isSpeakingRef.current = false;
       return;
     }
 
+    if (ttsStatus === "paused") {
+      synth.resume();
+      setTtsStatus("playing");
+      isSpeakingRef.current = true;
+      return;
+    }
+
+    // Prepare text
     const text = `
-Crop: ${analysisResult.crop}
-Disease: ${analysisResult.disease}
-Common Name: ${analysisResult.commonName}
-Scientific Name: ${analysisResult.scientificName}
-Symptoms: ${analysisResult.symptoms.join("; ")}
-Organic Solutions: ${analysisResult.organicSolutions.map(
-      (o: any) => o.name + ": " + o.content
-    )}
-Traditional Solutions: ${analysisResult.traditionalSolutions.map(
-      (t: any) => t.name + ": " + t.content
-    )}
-Causes: ${analysisResult.causes.join("; ")}
-Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}
+Crop: ${analysisResult.crop}.
+Disease: ${analysisResult.disease}.
+Common Name: ${analysisResult.commonName}.
+Scientific Name: ${analysisResult.scientificName}.
+Symptoms: ${analysisResult.symptoms.join("; ")}.
+Organic Solutions: ${analysisResult.organicSolutions
+      .map((o: any) => o.name + ": " + o.content)
+      .join("; ")}.
+Traditional Solutions: ${analysisResult.traditionalSolutions
+      .map((t: any) => t.name + ": " + t.content)
+      .join("; ")}.
+Causes: ${analysisResult.causes.join("; ")}.
+Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     `;
 
+    // New utterance each time
     const utter = new SpeechSynthesisUtterance(text);
-    utter.onstart = () => setTtsStatus("playing");
-    utter.onend = () => setTtsStatus("idle");
+    utter.lang = "en-US";
+    utter.rate = 0.95;
+    utter.pitch = 1;
+    utter.onstart = () => {
+      setTtsStatus("playing");
+      isSpeakingRef.current = true;
+    };
+    utter.onend = () => {
+      setTtsStatus("idle");
+      isSpeakingRef.current = false;
+    };
+    utter.onerror = () => {
+      setTtsStatus("idle");
+      isSpeakingRef.current = false;
+    };
+
     utterRef.current = utter;
-    window.speechSynthesis.speak(utter);
+    synth.speak(utter);
   };
 
   // ---- CAMERA VIEW ----
@@ -294,17 +311,19 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}
               onClick={toggleTTS}
               className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-full shadow hover:bg-green-700 transition"
             >
-              {ttsStatus === "playing"
-                ? <>
-                    <Pause size={18} /> Pause
-                  </>
-                : ttsStatus === "paused"
-                ? <>
-                    <Play size={18} /> Resume
-                  </>
-                : <>
-                    <Volume2 size={18} /> Listen
-                  </>}
+              {ttsStatus === "playing" ? (
+                <>
+                  <Pause size={18} /> Pause
+                </>
+              ) : ttsStatus === "paused" ? (
+                <>
+                  <Play size={18} /> Resume
+                </>
+              ) : (
+                <>
+                  <Volume2 size={18} /> Listen
+                </>
+              )}
             </button>
           </div>
 
@@ -329,52 +348,21 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}
             </div>
 
             {/* Collapsible sections */}
-            {[
-              {
-                key: "symptoms",
-                title: "Symptoms",
-                content: analysisResult.symptoms,
-              },
-              {
-                key: "spread",
-                title: "Mode of Spread",
-                content: [analysisResult.spread],
-              },
-              {
-                key: "organicSolutions",
-                title: "Organic Solutions",
-                content: analysisResult.organicSolutions,
-              },
-              {
-                key: "traditionalSolutions",
-                title: "Traditional Solutions",
-                content: analysisResult.traditionalSolutions,
-              },
-              {
-                key: "causes",
-                title: "Causes of the Problem",
-                content: analysisResult.causes,
-              },
-              {
-                key: "preventiveMeasures",
-                title: "Preventive Measures",
-                content: analysisResult.preventiveMeasures,
-              },
+            {[ 
+              { key: "symptoms", title: "Symptoms", content: analysisResult.symptoms },
+              { key: "spread", title: "Mode of Spread", content: [analysisResult.spread] },
+              { key: "organicSolutions", title: "Organic Solutions", content: analysisResult.organicSolutions },
+              { key: "traditionalSolutions", title: "Traditional Solutions", content: analysisResult.traditionalSolutions },
+              { key: "causes", title: "Causes of the Problem", content: analysisResult.causes },
+              { key: "preventiveMeasures", title: "Preventive Measures", content: analysisResult.preventiveMeasures },
             ].map((section) => (
-              <div
-                key={section.key}
-                className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm"
-              >
+              <div key={section.key} className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
                 <button
                   className="w-full flex justify-between items-center px-4 py-3 text-left font-semibold text-green-700 hover:bg-green-50 transition"
                   onClick={() => toggleSection(section.key)}
                 >
                   {section.title}
-                  {openSection === section.key ? (
-                    <ChevronUp size={20} />
-                  ) : (
-                    <ChevronDown size={20} />
-                  )}
+                  {openSection === section.key ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                 </button>
                 {openSection === section.key && (
                   <div className="px-5 pb-4 text-gray-700 text-sm space-y-2 animate-fadeIn">
@@ -400,10 +388,6 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}
                                   .replace(
                                     /(Application:)/g,
                                     '<span class="font-semibold text-green-600">Application:</span>'
-                                  )
-                                  .replace(
-                                    /(Content:)/g,
-                                    '<span class="font-semibold text-green-600">Content:</span>'
                                   ),
                               }}
                             />
@@ -416,7 +400,6 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}
                 )}
               </div>
             ))}
-
           </div>
         </div>
       </div>
