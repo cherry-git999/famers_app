@@ -22,8 +22,6 @@ export default function PhotoAnalysis() {
     "idle"
   );
   const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
-  const speechTextRef = useRef<string>(""); // Store text for mobile resume workaround
-  const resumeIndexRef = useRef<number>(0);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -159,10 +157,15 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
     setOpenSection(openSection === section ? null : section);
   };
 
-  // ✅ MOBILE SAFE TTS WITH RESUME FIX
+  // ---- MOBILE-FRIENDLY TTS FIX ----
   const toggleTTS = () => {
     if (!analysisResult) return;
     const synth = window.speechSynthesis;
+
+    // Cancel existing speech to avoid overlapping
+    if (ttsStatus === "idle") {
+      synth.cancel();
+    }
 
     if (ttsStatus === "playing") {
       synth.pause();
@@ -171,18 +174,24 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
     }
 
     if (ttsStatus === "paused") {
-      // On mobile, resume() often fails — restart speech from stored index
-      if (synth.paused && !synth.speaking) {
-        startSpeechFrom(resumeIndexRef.current);
-      } else {
-        synth.resume();
+      // Some mobile browsers require a fresh utterance to resume reliably
+      if (utterRef.current) {
+        synth.cancel(); // stop previous utterance
+        const text = utterRef.current.text;
+        const newUtter = new SpeechSynthesisUtterance(text);
+        newUtter.lang = "en-US";
+        newUtter.rate = 0.95;
+        newUtter.pitch = 1;
+        newUtter.onstart = () => setTtsStatus("playing");
+        newUtter.onend = () => setTtsStatus("idle");
+        newUtter.onerror = () => setTtsStatus("idle");
+        utterRef.current = newUtter;
+        synth.speak(newUtter);
       }
-      setTtsStatus("playing");
       return;
     }
 
-    synth.cancel();
-
+    // Idle state: start fresh
     const text = `
 Crop: ${analysisResult.crop}.
 Disease: ${analysisResult.disease}.
@@ -199,30 +208,13 @@ Causes: ${analysisResult.causes.join("; ")}.
 Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     `;
 
-    speechTextRef.current = text;
-    startSpeechFrom(0);
-  };
-
-  const startSpeechFrom = (startIndex: number) => {
-    const synth = window.speechSynthesis;
-    synth.cancel();
-
-    const text = speechTextRef.current.slice(startIndex);
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "en-US";
     utter.rate = 0.95;
     utter.pitch = 1;
     utter.onstart = () => setTtsStatus("playing");
-    utter.onpause = () => setTtsStatus("paused");
-    utter.onend = () => {
-      setTtsStatus("idle");
-      resumeIndexRef.current = 0;
-    };
+    utter.onend = () => setTtsStatus("idle");
     utter.onerror = () => setTtsStatus("idle");
-
-    utter.onboundary = (event) => {
-      resumeIndexRef.current = event.charIndex; // track spoken index
-    };
 
     utterRef.current = utter;
     synth.speak(utter);
@@ -354,7 +346,8 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
               </p>
             </div>
 
-            {[ // collapsible sections
+            {/* Collapsible sections */}
+            {[
               { key: "symptoms", title: "Symptoms", content: analysisResult.symptoms },
               { key: "spread", title: "Mode of Spread", content: [analysisResult.spread] },
               { key: "organicSolutions", title: "Organic Solutions", content: analysisResult.organicSolutions },
