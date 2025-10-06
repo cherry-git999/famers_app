@@ -4,27 +4,75 @@ import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft, Search } from 'lucide
 const mockGuides = [
   {
     id: 1,
-    title: 'Neem Oil Pest Control',
-    category: 'Pest Control',
+    title: 'Neem Oil Spray ',
+    category: 'Organic Sprays',
     difficulty: 'Easy',
-    description: 'Natural solution for common pests',
+    description: 'Natural pest control remedy',
     steps: 5,
   },
   {
     id: 2,
-    title: 'Compost Tea for Soil Health',
-    category: 'Soil Health',
-    difficulty: 'Medium',
-    description: 'Boost soil nutrients naturally',
+    title: 'Panchagavya',
+    category: 'Seed Treatment',
+    difficulty: 'Easy',
+    description: 'Five-cow-product growth booster',
     steps: 7,
   },
   {
-    id: 3,
-    title: 'Companion Planting Guide',
-    category: 'Planting',
+    id: 6,
+    title: 'Beejamrutha',
+    category: 'Seed Treatment',
+    difficulty: 'Medium',
+    description: 'Natural seed treatment solution',
+    steps: 7,
+  },
+   {
+    id: 7,
+    title: 'Trichoderma',
+    category: 'Seed Treatment',
+    difficulty: 'Medium',
+    description: 'Seed treatment microbial solution',
+    steps: 7,
+  },
+  {
+    id: 5,
+    title: 'Garlic-Chilli Extract',
+    category: 'Organic Sprays',
+    difficulty: 'Medium',
+    description: 'Organic insect repellent spray',
+    steps: 5,
+  },
+  {
+    id: 8,
+    title: 'Crop Rotation',
+    category: 'Soil Treatment',
     difficulty: 'Easy',
-    description: 'Plants that grow better together',
+    description: 'Traditional bio-pesticide solution',
     steps: 4,
+  },
+  {
+    id: 3,
+    title: 'Manure',
+    category: 'Soil Treatment',
+    difficulty: 'Easy',
+    description: 'Animal waste used fertilizer',
+    steps: 4,
+  },
+  {
+    id: 9,
+    title: 'Compost',
+    category: 'Soil Treatment',
+    difficulty: 'Easy',
+    description: 'Decomposed organic waste fertilizer',
+    steps: 4,
+  },
+  {
+    id: 4,
+    title: 'Cow-Urine Mixture',
+    category: 'Organic Sprays',
+    difficulty: 'Medium',
+    description: 'Traditional bio-pesticide solution',
+    steps: 5,
   },
 ];
 
@@ -81,7 +129,7 @@ export default function Guides() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const categories = ['All', 'Pest Control', 'Soil Health', 'Planting', 'Harvesting'];
+  const categories = ['All', 'Organic Sprays', 'Seed Treatment', 'Soil Treatment', 'Harvesting'];
 
   const handlePlayAudio = (stepNumber: number) => {
     setPlayingAudio(playingAudio === stepNumber ? null : stepNumber);
