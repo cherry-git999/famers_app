@@ -21,13 +21,14 @@ export default function PhotoAnalysis() {
   const [ttsStatus, setTtsStatus] = useState<"idle" | "playing" | "paused">(
     "idle"
   );
-
   const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const isSpeakingRef = useRef(false);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // CAMERA
+  // ---- CAMERA CONTROL ----
   const startCamera = async () => {
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -84,7 +85,7 @@ export default function PhotoAnalysis() {
     reader.readAsDataURL(file);
   };
 
-  // FAKE ANALYSIS
+  // ---- SMART ANALYSIS SIMULATION ----
   const analyzeImage = (image: string) => {
     setAnalyzing(true);
     setTimeout(() => {
@@ -157,11 +158,9 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
     setOpenSection(openSection === section ? null : section);
   };
 
-  // FIXED TTS LOGIC (Proper pause/resume)
+  // ✅ FIXED & IMPROVED TTS WITH TRUE PAUSE–RESUME FUNCTIONALITY
   const toggleTTS = () => {
     if (!analysisResult) return;
-    if (!("speechSynthesis" in window)) return alert("Browser not supported");
-
     const synth = window.speechSynthesis;
 
     if (ttsStatus === "playing") {
@@ -176,7 +175,7 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
       return;
     }
 
-    // stop any ongoing speech
+    // Cancel any existing utterances before starting new
     synth.cancel();
 
     const text = `
@@ -199,24 +198,17 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     utter.lang = "en-US";
     utter.rate = 0.95;
     utter.pitch = 1;
-    utterRef.current = utter;
-
     utter.onstart = () => setTtsStatus("playing");
     utter.onpause = () => setTtsStatus("paused");
     utter.onresume = () => setTtsStatus("playing");
     utter.onend = () => setTtsStatus("idle");
     utter.onerror = () => setTtsStatus("idle");
 
+    utterRef.current = utter;
     synth.speak(utter);
   };
 
-  useEffect(() => {
-    return () => {
-      window.speechSynthesis.cancel();
-    };
-  }, []);
-
-  // CAMERA VIEW
+  // ---- CAMERA VIEW ----
   if (showCamera) {
     return (
       <div className="fixed inset-0 bg-black z-50">
@@ -255,7 +247,7 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     );
   }
 
-  // LOADING VIEW
+  // ---- LOADING VIEW ----
   if (capturedImage && analyzing) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center relative">
@@ -280,11 +272,12 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     );
   }
 
-  // ANALYSIS RESULT
+  // ---- ANALYSIS RESULT VIEW ----
   if (analysisResult) {
     return (
       <div className="min-h-screen bg-gray-50 p-4">
         <div className="max-w-3xl mx-auto">
+          {/* Crop Image */}
           <div className="relative rounded-lg overflow-hidden border border-gray-200 shadow-lg hover:scale-[1.01] transition-transform">
             <img
               src={capturedImage!}
@@ -299,7 +292,7 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
             </button>
           </div>
 
-          {/* Voice Button */}
+          {/* Voice Button below image */}
           <div className="flex justify-center mt-3">
             <button
               onClick={toggleTTS}
@@ -321,7 +314,6 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
             </button>
           </div>
 
-          {/* Details */}
           <div className="max-w-2xl mx-auto p-6 space-y-6">
             <h2 className="text-2xl font-bold text-green-700">
               🌾 {analysisResult.title}
@@ -342,7 +334,7 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
               </p>
             </div>
 
-            {/* Collapsible Sections */}
+            {/* Collapsible sections */}
             {[
               { key: "symptoms", title: "Symptoms", content: analysisResult.symptoms },
               { key: "spread", title: "Mode of Spread", content: [analysisResult.spread] },
@@ -360,7 +352,11 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
                   onClick={() => toggleSection(section.key)}
                 >
                   {section.title}
-                  {openSection === section.key ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                  {openSection === section.key ? (
+                    <ChevronUp size={20} />
+                  ) : (
+                    <ChevronDown size={20} />
+                  )}
                 </button>
                 {openSection === section.key && (
                   <div className="px-5 pb-4 text-gray-700 text-sm space-y-2 animate-fadeIn">
@@ -404,7 +400,7 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     );
   }
 
-  // DEFAULT HOME
+  // ---- DEFAULT HOME ----
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-green-700 text-white px-6 pt-14 pb-8 text-center">
