@@ -22,7 +22,8 @@ export default function PhotoAnalysis() {
     "idle"
   );
   const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
-  const isSpeakingRef = useRef(false);
+  const speechTextRef = useRef<string>(""); // Store text for mobile resume workaround
+  const resumeIndexRef = useRef<number>(0);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -158,7 +159,7 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
     setOpenSection(openSection === section ? null : section);
   };
 
-  // ✅ FIXED & IMPROVED TTS WITH TRUE PAUSE–RESUME FUNCTIONALITY
+  // ✅ MOBILE SAFE TTS WITH RESUME FIX
   const toggleTTS = () => {
     if (!analysisResult) return;
     const synth = window.speechSynthesis;
@@ -170,12 +171,16 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
     }
 
     if (ttsStatus === "paused") {
-      synth.resume();
+      // On mobile, resume() often fails — restart speech from stored index
+      if (synth.paused && !synth.speaking) {
+        startSpeechFrom(resumeIndexRef.current);
+      } else {
+        synth.resume();
+      }
       setTtsStatus("playing");
       return;
     }
 
-    // Cancel any existing utterances before starting new
     synth.cancel();
 
     const text = `
@@ -194,15 +199,30 @@ Causes: ${analysisResult.causes.join("; ")}.
 Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
     `;
 
+    speechTextRef.current = text;
+    startSpeechFrom(0);
+  };
+
+  const startSpeechFrom = (startIndex: number) => {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const text = speechTextRef.current.slice(startIndex);
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "en-US";
     utter.rate = 0.95;
     utter.pitch = 1;
     utter.onstart = () => setTtsStatus("playing");
     utter.onpause = () => setTtsStatus("paused");
-    utter.onresume = () => setTtsStatus("playing");
-    utter.onend = () => setTtsStatus("idle");
+    utter.onend = () => {
+      setTtsStatus("idle");
+      resumeIndexRef.current = 0;
+    };
     utter.onerror = () => setTtsStatus("idle");
+
+    utter.onboundary = (event) => {
+      resumeIndexRef.current = event.charIndex; // track spoken index
+    };
 
     utterRef.current = utter;
     synth.speak(utter);
@@ -334,8 +354,7 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
               </p>
             </div>
 
-            {/* Collapsible sections */}
-            {[
+            {[ // collapsible sections
               { key: "symptoms", title: "Symptoms", content: analysisResult.symptoms },
               { key: "spread", title: "Mode of Spread", content: [analysisResult.spread] },
               { key: "organicSolutions", title: "Organic Solutions", content: analysisResult.organicSolutions },
