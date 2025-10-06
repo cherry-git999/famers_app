@@ -4,7 +4,7 @@ import { ClipboardList, Plus, Star, Calendar, X, CheckCircle, AlertCircle } from
 const mockLogs = [
   {
     id: 1,
-    date: '2024-12-28',
+    date: '2025-08-28',
     solution: 'Neem Oil Pest Control',
     outcome: 'Aphids reduced by 80% within 3 days. Plants looking healthier.',
     rating: 5,
@@ -12,7 +12,7 @@ const mockLogs = [
   },
   {
     id: 2,
-    date: '2024-12-20',
+    date: '2025-09-20',
     solution: 'Compost Tea Application',
     outcome: 'Noticeable improvement in leaf color and plant vigor after 1 week.',
     rating: 4,
@@ -20,7 +20,7 @@ const mockLogs = [
   },
   {
     id: 3,
-    date: '2024-12-15',
+    date: '2025-10-11',
     solution: 'Companion Planting',
     outcome: 'Marigolds successfully deterred pests from nearby vegetables.',
     rating: 5,

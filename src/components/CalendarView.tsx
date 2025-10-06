@@ -3,34 +3,34 @@ import { Calendar as CalendarIcon, AlertTriangle, Sprout, Scissors, ChevronRight
 
 // === Mock Data (shifted to October 2025) ===
 const mockEvents = [
-  { id: 1, date: '2025-10-05', title: 'Plant Tomato Seedlings', type: 'planting', crop: 'Tomato' },
-  { id: 2, date: '2025-10-10', title: 'Fertilize Vegetables', type: 'maintenance', crop: 'Mixed' },
-  { id: 3, date: '2025-10-15', title: 'Harvest Okra', type: 'harvesting', crop: 'Okra' },
-  { id: 4, date: '2025-10-20', title: 'Prune Fruit Trees', type: 'maintenance', crop: 'Mango' },
-  { id: 5, date: '2025-10-25', title: 'Sow Spinach Seeds', type: 'planting', crop: 'Spinach' },
+  { id: 1, date: '2025-10-06', title: '🌦️ Rain predicted – delay Panchagavya spray by 2 days.', type: '', crop: 'Paddy'},
+  { id: 2, date: '2025-10-12', title: '🌾 “Apply Neem seed extract for pest prevention this week.”', type: '', crop: 'Paddy' },
+  { id: 3, date: '2025-10-20', title: '💧 “Humidity above 80% — sheath blight risk high, spray Pseudomonas.”', type: '', crop: 'Paddy' },
+  { id: 4, date: '2025-10-26', title: '🌿 “Repeat Jeevamrutham drench before irrigation.”', type: '', crop: 'Paddy' },
+  { id: 5, date: '2025-10-30', title: '🌱 “After harvest, apply Trichoderma to decompose paddy straw.”', type: '', crop: 'Paddy' },
 ];
 
 const mockAlerts = [
   {
     id: 1,
-    title: 'High Risk of Aphid Infestation',
-    description: 'Warm and humid conditions favorable for aphids. Inspect plants regularly.',
+    title: 'High Risk of Leaf Folder Infestation',
+    description: 'Regularly inspect leaves for folding and apply neem oil spray (3%) or Trichogramma cards.',
     severity: 'high',
-    validUntil: '2025-10-08',
+    validUntil: '20-10-2025', // changed to DD-MM-YYYY
   },
   {
     id: 2,
-    title: 'Late Blight Warning',
-    description: 'Cool nights and morning dew may trigger late blight on tomatoes and potatoes.',
+    title: 'Blast Disease Alert',
+    description: 'Cloudy weather and continuous dew promote blast infection.',
     severity: 'medium',
-    validUntil: '2025-10-12',
+    validUntil: '20-10-2025', // changed to DD-MM-YYYY
   },
   {
     id: 3,
-    title: 'Favorable Planting Conditions',
-    description: 'Soil temperature ideal for planting leafy greens this week.',
+    title: 'Brown Spot Risk',
+    description: 'Deficient nitrogen and high humidity may increase brown spot incidence.',
     severity: 'low',
-    validUntil: '2025-10-06',
+    validUntil: '28-10-2025', // changed to DD-MM-YYYY
   },
 ];
 
@@ -242,7 +242,7 @@ export default function CalendarView() {
                   </div>
                   <p className="text-gray-700 text-sm mb-2">{alert.description}</p>
                   <p className="text-gray-600 text-xs">
-                    Valid until: {new Date(alert.validUntil).toLocaleDateString()}
+                    Valid until: {alert.validUntil}
                   </p>
                 </div>
               );
