@@ -60,7 +60,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
           try {
             const { latitude, longitude } = position.coords;
 
-           // const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
+            const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
             const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${apiKey}`;
             const weatherResp = await fetch(weatherUrl);
             if (!weatherResp.ok) throw new Error('Failed to fetch weather');

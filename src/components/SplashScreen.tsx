@@ -7,7 +7,7 @@ export default function SplashScreen() {
         {/* Logo Section */}
         <div className="mb-8 animate-bounce">
           <img
-            src="/logo.jpg" // logo inside public/logo.png
+            src="/logoo.jpg" 
             alt="Kisan AI Logo"
             className="mx-auto w-32 h-32 object-cover rounded-full shadow-lg"
           />
