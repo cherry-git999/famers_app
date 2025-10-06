@@ -105,8 +105,7 @@ export default function PhotoAnalysis() {
           {
             name: "Neem oil spray",
             content: `Ingredients: 5 kg of fresh, shade-dried neem kernels, 10 liters of water, 100 g of neutral soap (e.g., khadi soap).
-Preparation:
-Gently pound the neem kernels to get a coarse powder. Do not crush excessively, as this can release the oil.
+Preparation: Gently pound the neem kernels to get a coarse powder. Do not crush excessively, as this can release the oil.
 Put the powder in a muslin cloth pouch and soak it overnight in 10 liters of water.
 In the morning, squeeze and knead the pouch to extract the milky-white liquid.
 Dissolve 100 g of soap in a small amount of warm water and add it to the neem extract. This acts as an emulsifier and sticker.
@@ -386,9 +385,28 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}
                             <p className="font-semibold text-green-600">
                               {i + 1}. {item.name}
                             </p>
-                            <p className="whitespace-pre-line mt-1">
-                              {item.content}
-                            </p>
+                            <p
+                              className="whitespace-pre-line mt-1"
+                              dangerouslySetInnerHTML={{
+                                __html: item.content
+                                  .replace(
+                                    /(Ingredients:)/g,
+                                    '<span class="font-semibold text-green-600">Ingredients:</span>'
+                                  )
+                                  .replace(
+                                    /(Preparation:)/g,
+                                    '<span class="font-semibold text-green-600">Preparation:</span>'
+                                  )
+                                  .replace(
+                                    /(Application:)/g,
+                                    '<span class="font-semibold text-green-600">Application:</span>'
+                                  )
+                                  .replace(
+                                    /(Content:)/g,
+                                    '<span class="font-semibold text-green-600">Content:</span>'
+                                  ),
+                              }}
+                            />
                           </div>
                         ))
                       : section.content.map((item: string, i: number) => (
