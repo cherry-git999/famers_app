@@ -4,20 +4,20 @@ import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft, Search } from 'lucide
 
 const mockGuides = [
   {
-    id: 1,
-    title: 'Neem Oil Spray ',
-    category: 'Organic Sprays',
-    difficulty: 'Easy',
-    description: 'Natural pest control remedy',
-    steps: 5,
-  },
-  {
     id: 2,
     title: 'Panchagavya',
     category: 'Seed Treatment',
     difficulty: 'Easy',
     description: 'Five-cow-product growth booster',
     steps: 7,
+  },
+  {
+    id: 1,
+    title: 'Neem Oil Spray ',
+    category: 'Organic Sprays',
+    difficulty: 'Easy',
+    description: 'Natural pest control remedy',
+    steps: 5,
   },
   {
     id: 6,
@@ -85,40 +85,35 @@ const mockGuideDetails = {
       number: 1,
       title: 'Gather Materials',
       description: 'Collect neem oil, water, and a spray bottle. Use pure neem oil for best results.',
-      imageUrl:
-        'https://images.pexels.com/photos/4750274/pexels-photo-4750274.jpeg?auto=compress&cs=tinysrgb&w=600',
+      videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858376/clip_1_bfpsn8.mp4', 
       hasAudio: true,
     },
     {
       number: 2,
       title: 'Mix Solution',
       description: 'Add 2 tablespoons of neem oil to 1 liter of water. Mix thoroughly.',
-      imageUrl:
-        'https://images.pexels.com/photos/7658355/pexels-photo-7658355.jpeg?auto=compress&cs=tinysrgb&w=600',
+      videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858384/clip_2_bcgthl.mp4',
       hasAudio: true,
     },
     {
       number: 3,
       title: 'Add Soap (Optional)',
       description: 'Add a few drops of mild organic soap to help the oil mix with water.',
-      imageUrl:
-        'https://images.pexels.com/photos/4202459/pexels-photo-4202459.jpeg?auto=compress&cs=tinysrgb&w=600',
+      videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858386/clip_3_wgxsyv.mp4',
       hasAudio: true,
     },
     {
       number: 4,
       title: 'Apply to Plants',
       description: 'Spray on affected plants, covering both top and bottom of leaves.',
-      imageUrl:
-        'https://images.pexels.com/photos/4750271/pexels-photo-4750271.jpeg?auto=compress&cs=tinysrgb&w=600',
+      videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858387/clip_4_tad7ex.mp4',
       hasAudio: true,
     },
     {
       number: 5,
       title: 'Repeat Treatment',
       description: 'Reapply every 7-10 days until pests are controlled.',
-      imageUrl:
-        'https://images.pexels.com/photos/6231827/pexels-photo-6231827.jpeg?auto=compress&cs=tinysrgb&w=600',
+      videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858390/clip_5_owu8jp.mp4',
       hasAudio: true,
     },
   ],
@@ -188,11 +183,13 @@ export default function Guides() {
                   <h3 className="text-lg font-bold text-primary-500">{step.title}</h3>
                 </div>
 
-                <img
-                  src={step.imageUrl}
-                  alt={step.title}
+                <video
+                  controls
                   className="w-full h-48 object-cover rounded-lg mb-4"
-                />
+                >
+                  <source src={step.videoUrl} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
 
                 <p className="text-gray-700 mb-4">{step.description}</p>
 
