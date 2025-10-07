@@ -42,10 +42,10 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
   const features = [
     { id: 'chatbot', icon: MessageCircle, title: t('aiChatBotTitle'), subtitle: t('aiChatBotDesc'), description: t('aiChatBotDesc'), color: 'bg-gradient-to-br from-pink-500 to-pink-600' },
     { id: 'guides', icon: BookOpen, title: t('solutionsTitle'), subtitle: t('solutionsDesc'), description: t('solutionsDesc'), color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
-    { id: 'community', icon: Users, title: t('communityHeader'), subtitle: t('communitySub'), description: t('communitySub'), color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
     { id: 'calendar', icon: Calendar, title: t('advisoryCalendar'), subtitle: t('planAdvisorySub'), description: t('planAdvisorySub'), color: 'bg-gradient-to-br from-orange-500 to-orange-600' },
-    { id: 'suppliers', icon: MapPin, title: t('localSuppliers'), subtitle: t('findSuppliersSub'), description: t('certifiedSuppliers'), color: 'bg-gradient-to-br from-teal-500 to-teal-600' },
     { id: 'tracking', icon: ClipboardList, title: t('mySuccessLogs'), subtitle: t('trackBest'), description: t('trackBest'), color: 'bg-gradient-to-br from-indigo-500 to-indigo-600' },
+    { id: 'community', icon: Users, title: t('communityHeader'), subtitle: t('communitySub'), description: t('communitySub'), color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
+    { id: 'suppliers', icon: MapPin, title: t('localSuppliers'), subtitle: t('findSuppliersSub'), description: t('certifiedSuppliers'), color: 'bg-gradient-to-br from-teal-500 to-teal-600' }
   ];
   const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
           try {
             const { latitude, longitude } = position.coords;
 
-           const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
+         //  const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
             const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${apiKey}`;
             const weatherResp = await fetch(weatherUrl);
             if (!weatherResp.ok) throw new Error('Failed to fetch weather');

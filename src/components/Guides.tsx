@@ -163,8 +163,8 @@ export default function Guides() {
         <div className="max-w-2xl mx-auto">
           {/* Guide Title */}
           <div className="card m-4">
-            <h1 className="text-2xl font-bold text-primary-500 mb-2">{mockGuideDetails.title}</h1>
-            <p className="text-gray-600 mb-4">{mockGuideDetails.description}</p>
+            <h1 className="text-2xl font-bold text-primary-500 mb-2">Panchagavya</h1>
+             <p className="text-gray-600 mb-4">Enter your guide details here. This text will appear directly in the output.</p>
             <div className="flex items-center gap-4 text-sm text-secondary-500">
               <span>{mockGuideDetails.steps.length} Steps</span>
               <span>•</span>
