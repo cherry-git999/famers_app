@@ -10,10 +10,10 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { useI18n } from "../i18n";
+import { useI18n, languageToLocale } from "../i18n";
 
 export default function PhotoAnalysis() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
@@ -91,7 +91,7 @@ export default function PhotoAnalysis() {
     setAnalyzing(true);
     setTimeout(() => {
       const result = {
-        title: "Smart Crop Diagnosis",
+        title: t('smartDiagnosisTitle'),
         crop: "Rice / Paddy",
         disease: "Rice Blast",
         commonName: "Rice Blast / Leaf Blast",
@@ -181,7 +181,7 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
         synth.cancel(); // stop previous utterance
         const text = utterRef.current.text;
         const newUtter = new SpeechSynthesisUtterance(text);
-        newUtter.lang = "en-US";
+        newUtter.lang = languageToLocale(language as any);
         newUtter.rate = 0.95;
         newUtter.pitch = 1;
         newUtter.onstart = () => setTtsStatus("playing");
@@ -195,23 +195,23 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
 
     // Idle state: start fresh
     const text = `
-Crop: ${analysisResult.crop}.
-Disease: ${analysisResult.disease}.
-Common Name: ${analysisResult.commonName}.
-Scientific Name: ${analysisResult.scientificName}.
-Symptoms: ${analysisResult.symptoms.join("; ")}.
-Organic Solutions: ${analysisResult.organicSolutions
+${t('cropLabel')}: ${analysisResult.crop}.
+${t('diseaseLabel')}: ${analysisResult.disease}.
+${t('commonNameLabel')}: ${analysisResult.commonName}.
+${t('scientificNameLabel')}: ${analysisResult.scientificName}.
+${t('symptomsTitle')}: ${analysisResult.symptoms.join("; ")}.
+${t('organicSolutionsTitle')}: ${analysisResult.organicSolutions
       .map((o: any) => o.name + ": " + o.content)
       .join("; ")}.
-Traditional Solutions: ${analysisResult.traditionalSolutions
-      .map((t: any) => t.name + ": " + t.content)
+${t('traditionalSolutionsTitle')}: ${analysisResult.traditionalSolutions
+      .map((ti: any) => ti.name + ": " + ti.content)
       .join("; ")}.
-Causes: ${analysisResult.causes.join("; ")}.
-Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
+${t('causesTitle')}: ${analysisResult.causes.join("; ")}.
+${t('preventiveMeasuresTitle')}: ${analysisResult.preventiveMeasures.join("; ")}.
     `;
 
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
+    utter.lang = languageToLocale(language as any);
     utter.rate = 0.95;
     utter.pitch = 1;
     utter.onstart = () => setTtsStatus("playing");
@@ -335,27 +335,27 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
 
             <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 space-y-2">
               <p>
-                <strong>Crop:</strong> {analysisResult.crop}
+                <strong>{t('cropLabel')}:</strong> {analysisResult.crop}
               </p>
               <p>
-                <strong>Disease:</strong> {analysisResult.disease}
+                <strong>{t('diseaseLabel')}:</strong> {analysisResult.disease}
               </p>
               <p>
-                <strong>Common Name:</strong> {analysisResult.commonName}
+                <strong>{t('commonNameLabel')}:</strong> {analysisResult.commonName}
               </p>
               <p>
-                <strong>Scientific Name:</strong> {analysisResult.scientificName}
+                <strong>{t('scientificNameLabel')}:</strong> {analysisResult.scientificName}
               </p>
             </div>
 
             {/* Collapsible sections */}
             {[
-              { key: "symptoms", title: "Symptoms", content: analysisResult.symptoms },
-              { key: "spread", title: "Mode of Spread", content: [analysisResult.spread] },
-              { key: "organicSolutions", title: "Organic Solutions", content: analysisResult.organicSolutions },
-              { key: "traditionalSolutions", title: "Traditional Solutions", content: analysisResult.traditionalSolutions },
-              { key: "causes", title: "Causes of the Problem", content: analysisResult.causes },
-              { key: "preventiveMeasures", title: "Preventive Measures", content: analysisResult.preventiveMeasures },
+              { key: "symptoms", title: t('symptomsTitle'), content: analysisResult.symptoms },
+              { key: "spread", title: t('modeOfSpreadTitle'), content: [analysisResult.spread] },
+              { key: "organicSolutions", title: t('organicSolutionsTitle'), content: analysisResult.organicSolutions },
+              { key: "traditionalSolutions", title: t('traditionalSolutionsTitle'), content: analysisResult.traditionalSolutions },
+              { key: "causes", title: t('causesTitle'), content: analysisResult.causes },
+              { key: "preventiveMeasures", title: t('preventiveMeasuresTitle'), content: analysisResult.preventiveMeasures },
             ].map((section) => (
               <div
                 key={section.key}
@@ -387,15 +387,15 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
                                 __html: item.content
                                   .replace(
                                     /(Ingredients:)/g,
-                                    '<span class="font-semibold text-green-600">Ingredients:</span>'
+                                    `<span class="font-semibold text-green-600">${t('ingredientsLabel')}:</span>`
                                   )
                                   .replace(
                                     /(Preparation:)/g,
-                                    '<span class="font-semibold text-green-600">Preparation:</span>'
+                                    `<span class="font-semibold text-green-600">${t('preparationLabel')}:</span>`
                                   )
                                   .replace(
                                     /(Application:)/g,
-                                    '<span class="font-semibold text-green-600">Application:</span>'
+                                    `<span class="font-semibold text-green-600">${t('applicationLabel')}:</span>`
                                   ),
                               }}
                             />

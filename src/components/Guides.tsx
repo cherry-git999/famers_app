@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useI18n } from '../i18n';
 import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft, Search } from 'lucide-react';
 
 const mockGuides = [
@@ -124,6 +125,7 @@ const mockGuideDetails = {
 };
 
 export default function Guides() {
+  const { t } = useI18n();
   const [selectedGuide, setSelectedGuide] = useState<number | null>(null);
   const [playingAudio, setPlayingAudio] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -230,9 +232,9 @@ export default function Guides() {
     <div className="min-h-screen bg-primary-50">
       {/* Header */}
       <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-2">Solutions & Guides</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-2">{t('solutionsTitle')}</h1>
         <p className="text-primary-100 text-sm sm:text-base">
-          Step-by-step organic farming solutions
+          {t('solutionsDesc')}
         </p>
       </div>
 

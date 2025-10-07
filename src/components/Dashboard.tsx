@@ -19,14 +19,7 @@ interface DashboardProps {
   selectedLanguage: string;
 }
 
-const features = [
-  { id: 'chatbot', icon: MessageCircle, title: 'AI Chat Bot', subtitle: 'Smart Farming Assistant', description: 'Ask questions and get AI-powered organic solutions instantly', color: 'bg-gradient-to-br from-pink-500 to-pink-600' },
-  { id: 'guides', icon: BookOpen, title: 'Solutions & Guides', subtitle: 'Step-by-step help', description: 'Organic farming guides with audio support', color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
-  { id: 'community', icon: Users, title: 'Community', subtitle: 'Connect with farmers', description: 'Share experiences and learn from others', color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
-  { id: 'calendar', icon: Calendar, title: 'Advisory Calendar', subtitle: 'Plan your farming', description: 'Weather-based alerts and scheduling', color: 'bg-gradient-to-br from-orange-500 to-orange-600' },
-  { id: 'suppliers', icon: MapPin, title: 'Local Suppliers', subtitle: 'Find organic supplies', description: 'Certified organic suppliers near you', color: 'bg-gradient-to-br from-teal-500 to-teal-600' },
-  { id: 'tracking', icon: ClipboardList, title: 'My Success Logs', subtitle: 'Track what works', description: 'Record and analyze your farming results', color: 'bg-gradient-to-br from-indigo-500 to-indigo-600' },
-];
+// Feature cards will use translation inside the component
 
 const getGreeting = (language: string) => {
   switch (language) {
@@ -46,6 +39,14 @@ const getSubtitle = (language: string) => {
 
 export default function Dashboard({ onFeatureSelect, selectedLanguage }: DashboardProps) {
   const { t, language } = useI18n();
+  const features = [
+    { id: 'chatbot', icon: MessageCircle, title: t('aiChatBotTitle'), subtitle: t('aiChatBotDesc'), description: t('aiChatBotDesc'), color: 'bg-gradient-to-br from-pink-500 to-pink-600' },
+    { id: 'guides', icon: BookOpen, title: t('solutionsTitle'), subtitle: t('solutionsDesc'), description: t('solutionsDesc'), color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
+    { id: 'community', icon: Users, title: t('communityHeader'), subtitle: t('communitySub'), description: t('communitySub'), color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
+    { id: 'calendar', icon: Calendar, title: t('advisoryCalendar'), subtitle: t('planAdvisorySub'), description: t('planAdvisorySub'), color: 'bg-gradient-to-br from-orange-500 to-orange-600' },
+    { id: 'suppliers', icon: MapPin, title: t('localSuppliers'), subtitle: t('findSuppliersSub'), description: t('certifiedSuppliers'), color: 'bg-gradient-to-br from-teal-500 to-teal-600' },
+    { id: 'tracking', icon: ClipboardList, title: t('mySuccessLogs'), subtitle: t('trackBest'), description: t('trackBest'), color: 'bg-gradient-to-br from-indigo-500 to-indigo-600' },
+  ];
   const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [timeInfo, setTimeInfo] = useState<{ time: string; day: string; date: string }>({
@@ -180,7 +181,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
                   <ScanLine size={32} className="text-white" /> {/* ✅ Scanner icon */}
                 </div>
                 <div className="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">
-                  AI POWERED
+                  {t('aiPowered')}
                 </div>
               </div>
               <h3 className="text-2xl font-bold mb-2">{t('aiPhotoAnalysis')}</h3>

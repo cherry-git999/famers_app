@@ -11,8 +11,8 @@
     "skipLibCheck": true,                  // Skip type checking of declaration files
     "jsx": "react-jsx",                    // Modern JSX transform
     "types": ["vite/client"],              // Vite-specific type definitions
-    "ignoreDeprecations": "6.0"            // Silence deprecated options for TS 6.x
-  },
+    "ignoreDeprecations": "5.0"            // Silence deprecated options prior to TS 5.0
+                              },
   "include": ["src"],                       // Include all TS/TSX files in src
   "exclude": ["node_modules", "dist"]       // Exclude unnecessary folders
 }
