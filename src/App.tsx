@@ -138,7 +138,7 @@ export default function App() {
         </button>
 
         <h1 className="text-lg font-bold absolute left-1/2 transform -translate-x-1/2">
-          Kisan AI
+          Farm AI
         </h1>
 
         <button

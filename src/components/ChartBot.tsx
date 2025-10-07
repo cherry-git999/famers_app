@@ -52,7 +52,7 @@ export default function ChartBot() {
     <div className="flex flex-col h-[100vh] bg-primary-50">
       {/* Header */}
       <header className="bg-primary-600 text-white py-3 px-4 flex items-center justify-center shadow-md sticky top-0 z-10">
-        <h1 className="text-lg font-bold">Kisan AI Chatbot</h1>
+        <h1 className="text-lg font-bold">Farm AI Chatbot</h1>
       </header>
 
       {/* Chat Area */}
