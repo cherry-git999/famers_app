@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useI18n } from '../i18n';
 import { Calendar as CalendarIcon, AlertTriangle, Sprout, Scissors, ChevronRight } from 'lucide-react';
 
 // === Mock Data (shifted to October 2025) ===
@@ -35,6 +36,7 @@ const mockAlerts = [
 ];
 
 export default function CalendarView() {
+  const { t } = useI18n();
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const [showPopup, setShowPopup] = useState(true);
   const [crop, setCrop] = useState('');
@@ -113,22 +115,22 @@ export default function CalendarView() {
       {showPopup && (
         <div className="fixed inset-0 z-50 flex justify-center items-center backdrop-blur-md bg-white/60">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-11/12 max-w-sm border border-primary-200">
-            <h2 className="text-xl font-bold text-primary-600 mb-3 text-center">🌾 Crop Selection</h2>
+            <h2 className="text-xl font-bold text-primary-600 mb-3 text-center">🌾 {t('cropSelection')}</h2>
             <p className="text-gray-600 text-sm mb-4 text-center">
-              Which crop are you growing this season?
+              {t('whichCropQuestion')}
             </p>
             <input
               type="text"
               value={crop}
               onChange={(e) => setCrop(e.target.value)}
-              placeholder="Enter your crop (e.g., Tomato)"
+              placeholder={t('enterCropPlaceholder')}
               className="w-full border border-primary-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 mb-4"
             />
             <button
               onClick={handleCropSubmit}
               className="w-full bg-primary-500 text-white py-2 rounded-lg font-semibold hover:bg-primary-600 transition"
             >
-              Continue
+              {t('continue')}
             </button>
           </div>
         </div>
@@ -136,9 +138,9 @@ export default function CalendarView() {
 
       {/* Header */}
       <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-2">Advisory Calendar</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-2">{t('advisoryCalendar')}</h1>
         <p className="text-primary-100 text-sm sm:text-base">
-          Plan your farming activities and stay informed
+          {t('planAdvisorySub')}
         </p>
       </div>
 
@@ -192,7 +194,7 @@ export default function CalendarView() {
         {/* Events */}
         <div>
           <h2 className="text-lg font-bold text-primary-500 mb-4">
-            Events for October {selectedDate}
+            {t('eventsFor')} {selectedDate}
           </h2>
           {todaysEvents.length > 0 ? (
             <div className="space-y-3">
@@ -213,7 +215,7 @@ export default function CalendarView() {
             </div>
           ) : (
             <div className="card text-center py-8">
-              <p className="text-gray-500">No events scheduled for this day</p>
+              <p className="text-gray-500">{t('noEvents')}</p>
             </div>
           )}
         </div>
@@ -222,7 +224,7 @@ export default function CalendarView() {
         <div>
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle size={24} className="text-red-500" />
-            <h2 className="text-lg font-bold text-primary-500">Active Alerts</h2>
+            <h2 className="text-lg font-bold text-primary-500">{t('activeAlerts')}</h2>
           </div>
           <div className="space-y-3">
             {mockAlerts.map((alert) => {
@@ -242,7 +244,7 @@ export default function CalendarView() {
                   </div>
                   <p className="text-gray-700 text-sm mb-2">{alert.description}</p>
                   <p className="text-gray-600 text-xs">
-                    Valid until: {alert.validUntil}
+                    {t('validUntil')} {alert.validUntil}
                   </p>
                 </div>
               );
@@ -252,10 +254,9 @@ export default function CalendarView() {
 
         {/* Tip */}
         <div className="card bg-primary-100 border-2 border-primary-500">
-          <h3 className="font-bold text-primary-500 mb-2">Did you know?</h3>
+          <h3 className="font-bold text-primary-500 mb-2">{t('didYouKnow')}</h3>
           <p className="text-primary-700 text-sm">
-            Planning your farming calendar helps optimize crop yields and prevents pest problems.
-            Check back daily for weather-based alerts!
+            {t('didYouKnowText')}
           </p>
         </div>
       </div>

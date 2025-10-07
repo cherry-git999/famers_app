@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useI18n } from "../i18n";
 import { Send, Mic, Bot, User } from "lucide-react";
 
 export default function ChartBot() {
+  const { t } = useI18n();
   const [messages, setMessages] = useState<{ sender: string; text: string }[]>([
-    { sender: "bot", text: "Hello! 👋 I’m Kisan AI. How can I help you today?" },
+    { sender: "bot", text: t('chatbotHello') },
   ]);
   const [input, setInput] = useState("");
   const [bottomOffset, setBottomOffset] = useState(16); // initial bottom offset
@@ -20,7 +22,7 @@ export default function ChartBot() {
     setTimeout(() => {
       setMessages((prev) => [
         ...prev,
-        { sender: "bot", text: "Thanks for your message! I'll get back soon 🌾" },
+        { sender: "bot", text: t('chatbotThanks') },
       ]);
     }, 1000);
 
@@ -52,7 +54,7 @@ export default function ChartBot() {
     <div className="flex flex-col h-[100vh] bg-primary-50">
       {/* Header */}
       <header className="bg-primary-600 text-white py-3 px-4 flex items-center justify-center shadow-md sticky top-0 z-10">
-        <h1 className="text-lg font-bold">Farm AI Chatbot</h1>
+        <h1 className="text-lg font-bold">{t('aiChatbotTitle')}</h1>
       </header>
 
       {/* Chat Area */}
@@ -95,14 +97,14 @@ export default function ChartBot() {
     type="text"
     value={input}
     onChange={(e) => setInput(e.target.value)}
-    placeholder="Type your message..."
+    placeholder={t('typeMessage')}
     className="flex-1 border rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-0"
     onKeyDown={(e) => e.key === "Enter" && handleSend()}
     style={{ maxWidth: 'calc(100% - 96px)' }} 
     // 96px = approx width of Mic + Send + spacing
   />
   <button
-    onClick={() => alert("Voice input feature coming soon! 🎙️")}
+    onClick={() => alert(t('voiceComingSoon'))}
     className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 flex-shrink-0"
   >
     <Mic size={22} className="text-primary-600" />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   BookOpen,
   Users,
@@ -25,20 +25,28 @@ import SplashScreen from './components/SplashScreen';
 import LanguageSelection from './components/LanguageSelection';
 import Dashboard from './components/Dashboard';
 import ChartBot from './components/ChartBot'; 
+import { useI18n } from './i18n';
 
-const tabs = [
-  { id: 'chatbot', label: 'AI Chat', icon: MessageSquare, component: ChartBot },
-  { id: 'photo', label: 'Scanner', icon: ScanLine, component: PhotoAnalysis }, 
-  { id: 'guides', label: 'Guides', icon: BookOpen, component: Guides },
-  { id: 'community', label: 'Community', icon: Users, component: Community },
-  { id: 'calendar', label: 'Calendar', icon: Calendar, component: CalendarView },
-  { id: 'suppliers', label: 'Suppliers', icon: MapPin, component: Suppliers },
-  { id: 'tracking', label: 'My Logs', icon: ClipboardList, component: Tracking },
-];
+// Tabs are computed so labels can be localized
+function useLocalizedTabs(t: (k: string) => string) {
+  return useMemo(
+    () => [
+      { id: 'chatbot', label: t('aiChat'), icon: MessageSquare, component: ChartBot },
+      { id: 'photo', label: t('scanner'), icon: ScanLine, component: PhotoAnalysis },
+      { id: 'guides', label: t('guides'), icon: BookOpen, component: Guides },
+      { id: 'community', label: t('community'), icon: Users, component: Community },
+      { id: 'calendar', label: t('calendar'), icon: Calendar, component: CalendarView },
+      { id: 'suppliers', label: t('suppliers'), icon: MapPin, component: Suppliers },
+      { id: 'tracking', label: t('myLogs'), icon: ClipboardList, component: Tracking },
+    ],
+    [t]
+  );
+}
 
 const bottomNavTabs = ['chatbot', 'photo', 'suppliers', 'community'];
 
 export default function App() {
+  const { t, setLanguage, language } = useI18n();
   const [showSplash, setShowSplash] = useState(true);
   const [showLanguageSelection, setShowLanguageSelection] = useState(false);
   const [showDashboard, setShowDashboard] = useState(false);
@@ -65,11 +73,11 @@ export default function App() {
     type: '',
   });
 
-  // Language options for sidebar
+  // Language options for sidebar (UI labels)
   const languageOptions = [
-    { value: 'English', label: 'English' },
-    { value: 'Telugu', label: 'Telugu' },
-    { value: 'Hindi', label: 'Hindi' },
+    { value: 'en', label: 'English' },
+    { value: 'te', label: 'Telugu' },
+    { value: 'hi', label: 'Hindi' },
   ];
 
   useEffect(() => {
@@ -80,8 +88,13 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleLanguageSelect = (language: string) => {
-    setSelectedLanguage(language);
+  const tabs = useLocalizedTabs(t);
+
+  const handleLanguageSelect = (langCode: string) => {
+    // Normalize and set app-wide language
+    const code = (langCode as 'en' | 'hi' | 'te') || 'en';
+    setSelectedLanguage(code);
+    setLanguage(code);
     setShowLanguageSelection(false);
     setShowDashboard(true);
   };
@@ -137,8 +150,8 @@ export default function App() {
           <Menu size={26} />
         </button>
 
-        <h1 className="text-lg font-bold absolute left-1/2 transform -translate-x-1/2">
-          Farm AI
+          <h1 className="text-lg font-bold absolute left-1/2 transform -translate-x-1/2">
+          {t('appTitle')}
         </h1>
 
         <button
@@ -166,8 +179,8 @@ export default function App() {
               <X size={26} />
             </button>
 
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">
-              Quick Links
+              <h2 className="text-xl font-semibold mb-4 text-gray-800">
+              {t('quickLinks')}
             </h2>
             <ul className="space-y-3 text-gray-700">
               <li>
@@ -179,7 +192,7 @@ export default function App() {
                   className="flex items-center space-x-2 w-full text-left hover:bg-gray-100 p-2 rounded"
                 >
                   <Home size={20} />
-                  <span>Home</span>
+                  <span>{t('home')}</span>
                 </button>
               </li>
               {tabs.map((tab) => {
@@ -203,11 +216,11 @@ export default function App() {
               <li className="mt-6">
                 <div className="flex items-center space-x-2 mb-2">
                   <Settings size={16} />
-                  <span className="font-semibold">Language</span>
+                  <span className="font-semibold">{t('language')}</span>
                 </div>
                 <select
-                  value={selectedLanguage}
-                  onChange={(e) => setSelectedLanguage(e.target.value)}
+                  value={selectedLanguage || language}
+                  onChange={(e) => handleLanguageSelect(e.target.value)}
                   className="w-full border rounded-lg p-2"
                 >
                   {languageOptions.map((opt) => (

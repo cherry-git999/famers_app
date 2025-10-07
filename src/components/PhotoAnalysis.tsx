@@ -10,8 +10,10 @@ import {
   Pause,
   Play,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 
 export default function PhotoAnalysis() {
+  const { t } = useI18n();
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
@@ -243,7 +245,7 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
           </div>
           <div className="flex-1 flex items-center justify-center">
             <div className="bg-black bg-opacity-50 px-6 py-3 rounded-full">
-              <p className="text-white text-center">Align the plant at center</p>
+              <p className="text-white text-center">{t('alignCenter')}</p>
             </div>
           </div>
           <div className="pb-8 flex justify-center">
@@ -275,9 +277,9 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
               className="text-green-600 mx-auto mb-4 animate-pulse"
             />
             <h2 className="text-2xl font-semibold text-green-700">
-              Analyzing your crop...
+              {t('analyzingYourCrop')}
             </h2>
-            <p className="text-gray-600">Please wait a few moments</p>
+            <p className="text-gray-600">{t('pleaseWait')}</p>
           </div>
         </div>
       </div>
@@ -312,15 +314,15 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
             >
               {ttsStatus === "playing" ? (
                 <>
-                  <Pause size={18} /> Pause
+                  <Pause size={18} /> {t('pause')}
                 </>
               ) : ttsStatus === "paused" ? (
                 <>
-                  <Play size={18} /> Resume
+                  <Play size={18} /> {t('resume')}
                 </>
               ) : (
                 <>
-                  <Volume2 size={18} /> Listen
+                  <Volume2 size={18} /> {t('listen')}
                 </>
               )}
             </button>
@@ -414,11 +416,11 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
 
   // ---- DEFAULT HOME ----
   return (
-    <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50">
       <div className="bg-green-700 text-white px-6 pt-14 pb-8 text-center">
-        <h1 className="text-3xl font-bold mb-2">AI Photo Crop Analysis</h1>
+        <h1 className="text-3xl font-bold mb-2">{t('aiPhotoCropAnalysis')}</h1>
         <p className="text-green-100">
-          Capture or upload a photo for instant smart diagnosis
+          {t('captureOrUpload')}
         </p>
       </div>
 
@@ -429,12 +431,12 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
 
         <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
           <h2 className="text-lg font-semibold text-green-700 mb-4">
-            How It Works
+            {t('howItWorks')}
           </h2>
           <ul className="space-y-2 text-gray-700">
-            <li>1️⃣ Capture a clear photo of your plant</li>
-            <li>2️⃣ AI diagnoses diseases and stress levels</li>
-            <li>3️⃣ Get accurate organic and traditional solutions</li>
+            <li>{t('step1')}</li>
+            <li>{t('step2')}</li>
+            <li>{t('step3')}</li>
           </ul>
         </div>
 
@@ -443,16 +445,16 @@ Preventive Measures: ${analysisResult.preventiveMeasures.join("; ")}.
             onClick={startCamera}
             className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2"
           >
-            <Camera size={22} /> Open Camera
+            <Camera size={22} /> {t('openCamera')}
           </button>
 
-          <div className="text-center text-gray-500">or</div>
+          <div className="text-center text-gray-500">{t('or')}</div>
 
           <button
             onClick={() => fileInputRef.current?.click()}
             className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2"
           >
-            <Upload size={22} /> Upload Photo
+            <Upload size={22} /> {t('uploadPhoto')}
           </button>
 
           <input

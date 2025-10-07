@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ClipboardList, Plus, Star, Calendar, X, CheckCircle, AlertCircle } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 const mockLogs = [
   {
@@ -29,6 +30,7 @@ const mockLogs = [
 ];
 
 export default function Tracking() {
+  const { t } = useI18n();
   const [logs, setLogs] = useState(mockLogs);
   const [showNewLog, setShowNewLog] = useState(false);
   const [newLog, setNewLog] = useState({
@@ -75,9 +77,9 @@ export default function Tracking() {
   };
 
   const getEffectivenessLabel = (rating: number) => {
-    if (rating >= 4) return { label: 'Highly Effective', color: 'text-green-600', bg: 'bg-green-50', icon: CheckCircle };
-    if (rating >= 3) return { label: 'Moderately Effective', color: 'text-yellow-600', bg: 'bg-yellow-50', icon: AlertCircle };
-    return { label: 'Less Effective', color: 'text-red-600', bg: 'bg-red-50', icon: AlertCircle };
+    if (rating >= 4) return { label: t('effectivenessHigh'), color: 'text-green-600', bg: 'bg-green-50', icon: CheckCircle };
+    if (rating >= 3) return { label: t('effectivenessModerate'), color: 'text-yellow-600', bg: 'bg-yellow-50', icon: AlertCircle };
+    return { label: t('effectivenessLow'), color: 'text-red-600', bg: 'bg-red-50', icon: AlertCircle };
   };
 
   if (showNewLog) {
@@ -92,7 +94,7 @@ export default function Tracking() {
             >
               <X size={24} />
             </button>
-            <h1 className="text-xl font-bold">New Log Entry</h1>
+            <h1 className="text-xl font-bold">{t('newLogEntry')}</h1>
             <button
               onClick={handleSaveLog}
               disabled={!newLog.solution || !newLog.outcome || newLog.rating === 0}
@@ -102,7 +104,7 @@ export default function Tracking() {
                   : 'text-primary-200'
               }`}
             >
-              Save
+              {t('save')}
             </button>
           </div>
         </div>
@@ -110,7 +112,7 @@ export default function Tracking() {
         <div className="max-w-2xl mx-auto p-4 space-y-6">
           <div>
             <label className="block text-sm font-semibold text-primary-500 mb-2">
-              Solution Used *
+              {t('solutionUsed')}
             </label>
             <input
               type="text"
@@ -123,7 +125,7 @@ export default function Tracking() {
 
           <div>
             <label className="block text-sm font-semibold text-primary-500 mb-2">
-              Crop/Plant
+              {t('cropPlant')}
             </label>
             <input
               type="text"
@@ -136,7 +138,7 @@ export default function Tracking() {
 
           <div>
             <label className="block text-sm font-semibold text-primary-500 mb-2">
-              Outcome/Results *
+              {t('outcomeResults')}
             </label>
             <textarea
               value={newLog.outcome}
@@ -148,7 +150,7 @@ export default function Tracking() {
 
           <div>
             <label className="block text-sm font-semibold text-primary-500 mb-2">
-              Effectiveness Rating *
+              {t('effectivenessRating')}
             </label>
             {renderStars(newLog.rating, (star) => setNewLog({ ...newLog, rating: star }))}
           </div>
@@ -161,9 +163,9 @@ export default function Tracking() {
     <div className="min-h-screen bg-primary-50">
       {/* Header */}
       <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-2">My Success Logs</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-2">{t('mySuccessLogs')}</h1>
         <p className="text-primary-100 text-sm sm:text-base">
-          Track what works best for your farm
+          {t('trackBest')}
         </p>
       </div>
 
@@ -173,19 +175,19 @@ export default function Tracking() {
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
               <div className="text-2xl font-bold text-primary-500">{logs.length}</div>
-              <div className="text-sm text-gray-600">Total Logs</div>
+              <div className="text-sm text-gray-600">{t('totalLogs')}</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-primary-500">
                 {(logs.reduce((sum, log) => sum + log.rating, 0) / logs.length).toFixed(1)}
               </div>
-              <div className="text-sm text-gray-600">Avg. Rating</div>
+              <div className="text-sm text-gray-600">{t('avgRating')}</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-primary-500">
                 {logs.filter((log) => log.rating >= 4).length}
               </div>
-              <div className="text-sm text-gray-600">Successful</div>
+              <div className="text-sm text-gray-600">{t('successful')}</div>
             </div>
           </div>
         </div>
@@ -196,12 +198,12 @@ export default function Tracking() {
           className="btn-primary w-full"
         >
           <Plus size={20} />
-          New Log Entry
+          {t('newLogEntry')}
         </button>
 
         {/* Logs List */}
         <div>
-          <h2 className="text-lg font-bold text-primary-500 mb-4">Your Logs</h2>
+          <h2 className="text-lg font-bold text-primary-500 mb-4">{t('yourLogs')}</h2>
           <div className="space-y-4">
             {logs.map((log) => {
               const effectiveness = getEffectivenessLabel(log.rating);
@@ -236,7 +238,7 @@ export default function Tracking() {
                   <div className="border-t border-gray-100 pt-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Effectiveness:</p>
+                        <p className="text-xs text-gray-500 mb-1">{t('effectiveness')}</p>
                         {renderStars(log.rating)}
                       </div>
                       <div className={`flex items-center gap-2 px-3 py-1 rounded-full ${effectiveness.bg}`}>

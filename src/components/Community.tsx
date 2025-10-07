@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Heart, MessageCircle, Share2, Plus, Camera, Send, X } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 const mockPosts = [
 	{
@@ -38,6 +39,7 @@ const mockPosts = [
 ];
 
 export default function Community() {
+	const { t } = useI18n();
 	const [showNewPost, setShowNewPost] = useState(false);
 	const [newPostText, setNewPostText] = useState('');
 	const [posts, setPosts] = useState(mockPosts);
@@ -85,14 +87,14 @@ export default function Community() {
 							onClick={() => setShowNewPost(false)}
 							className="text-primary-100 hover:text-white"
 						>
-							Cancel
+							{t('cancel')}
 						</button>
-						<h1 className="text-xl font-bold">New Post</h1>
+						<h1 className="text-xl font-bold">{t('newPost')}</h1>
 						<button
 							onClick={handleSubmitPost}
 							className="text-white font-bold"
 						>
-							Post
+							{t('post')}
 						</button>
 					</div>
 				</div>
@@ -101,25 +103,25 @@ export default function Community() {
 					<textarea
 						value={newPostText}
 						onChange={(e) => setNewPostText(e.target.value)}
-						placeholder="Share your farming experience, remedies, or ask questions..."
+							placeholder={t('communityComposePlaceholder')}
 						className="w-full h-40 p-4 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary-500"
 						autoFocus
 					/>
 
-					<button className="btn-secondary w-full">
+						<button className="btn-secondary w-full">
 						<Camera size={24} />
-						Add Photo
+							{t('addPhoto')}
 					</button>
 
-					<div className="card bg-yellow-50 border border-yellow-200">
-						<h3 className="font-bold text-yellow-800 mb-3">Posting Tips:</h3>
-						<ul className="space-y-1 text-sm text-yellow-700">
-							<li>• Share specific details about your experience</li>
-							<li>• Include photos of your plants or solutions</li>
-							<li>• Be respectful and supportive of others</li>
-							<li>• Ask questions if you need help</li>
-						</ul>
-					</div>
+						<div className="card bg-yellow-50 border border-yellow-200">
+							<h3 className="font-bold text-yellow-800 mb-3">{t('postingTips')}</h3>
+							<ul className="space-y-1 text-sm text-yellow-700">
+								<li>{t('tip1')}</li>
+								<li>{t('tip2')}</li>
+								<li>{t('tip3')}</li>
+								<li>{t('tip4')}</li>
+							</ul>
+						</div>
 				</div>
 			</div>
 		);
@@ -129,22 +131,22 @@ export default function Community() {
 		<div className="min-h-screen bg-primary-50">
 			{/* Header */}
 			<div className="bg-primary-500 text-white px-4 pt-12 pb-6">
-				<h1 className="text-2xl sm:text-3xl font-bold mb-2">Community</h1>
+				<h1 className="text-2xl sm:text-3xl font-bold mb-2">{t('communityHeader')}</h1>
 				<p className="text-primary-100 text-sm sm:text-base">
-					Share experiences and learn from fellow farmers
+					{t('communitySub')}
 				</p>
 			</div>
 
 			<div className="max-w-2xl mx-auto">
 				{/* New Post Button */}
 				<div className="flex justify-between items-center p-4">
-					<h2 className="text-lg font-bold text-primary-500">Recent Posts</h2>
+					<h2 className="text-lg font-bold text-primary-500">{t('recentPosts')}</h2>
 					<button
 						onClick={() => setShowNewPost(true)}
 						className="btn-primary"
 					>
 						<Plus size={20} />
-						New Post
+						{t('newPost')}
 					</button>
 				</div>
 
@@ -201,17 +203,17 @@ export default function Community() {
 									<span className="font-semibold">{post.comments}</span>
 								</button>
 
-								<button className="flex items-center gap-2 text-gray-500 hover:text-primary-500">
+							<button className="flex items-center gap-2 text-gray-500 hover:text-primary-500">
 									<Share2 size={20} />
-									<span className="font-semibold">Share</span>
+								<span className="font-semibold">{t('share')}</span>
 								</button>
 							</div>
 
 							{/* Comment Input */}
 							<div className="flex items-center gap-3 mt-4 pt-4 border-t border-gray-100">
-								<input
+							<input
 									type="text"
-									placeholder="Write a comment..."
+								placeholder={t('writeComment')}
 									className="flex-1 px-4 py-2 bg-gray-50 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
 								/>
 								<button className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center hover:bg-primary-200">
@@ -223,7 +225,7 @@ export default function Community() {
 
 					{/* End Message */}
 					<div className="text-center py-8">
-						<p className="text-gray-500">You're all caught up!</p>
+						<p className="text-gray-500">{t('caughtUp')}</p>
 					</div>
 				</div>
 			</div>

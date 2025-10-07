@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Package } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 const mockSuppliers = [
   {
@@ -41,6 +42,7 @@ const mockSuppliers = [
 ];
 
 export default function Suppliers() {
+  const { t } = useI18n();
   const handleCall = (phone: string) => {
     window.open(`tel:${phone}`, '_self');
   };
@@ -58,9 +60,9 @@ export default function Suppliers() {
     <div className="min-h-screen bg-primary-50">
       {/* Header */}
       <div className="bg-primary-500 text-white px-4 pt-12 pb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-2">Local Suppliers</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-2">{t('localSuppliers')}</h1>
         <p className="text-primary-100 text-sm sm:text-base">
-          Find organic farming suppliers near you
+          {t('findSuppliersSub')}
         </p>
       </div>
 
@@ -69,7 +71,7 @@ export default function Suppliers() {
         <div className="bg-primary-100 text-primary-500 p-4 rounded-lg flex items-center gap-3">
           <Package size={24} />
           <p className="font-medium">
-            All listed suppliers provide certified organic products
+            {t('certifiedSuppliers')}
           </p>
         </div>
 
@@ -96,7 +98,7 @@ export default function Suppliers() {
 
               {/* Products */}
               <div className="mb-4">
-                <p className="text-sm font-semibold text-primary-500 mb-2">Products:</p>
+                <p className="text-sm font-semibold text-primary-500 mb-2">{t('products')}</p>
                 <div className="flex flex-wrap gap-2">
                   {supplier.products.map((product, index) => (
                     <span
@@ -116,21 +118,21 @@ export default function Suppliers() {
                   className="btn-primary text-sm py-2"
                 >
                   <Phone size={16} />
-                  Call
+                  {t('call')}
                 </button>
                 <button
                   onClick={() => handleEmail(supplier.email)}
                   className="btn-secondary text-sm py-2"
                 >
                   <Mail size={16} />
-                  Email
+                  {t('email')}
                 </button>
                 <button
                   onClick={() => handleDirections(supplier.address)}
                   className="btn-secondary text-sm py-2"
                 >
                   <MapPin size={16} />
-                  Directions
+                  {t('directions')}
                 </button>
               </div>
             </div>
@@ -139,9 +141,9 @@ export default function Suppliers() {
 
         {/* Bottom Info */}
         <div className="card text-center">
-          <h3 className="font-bold text-primary-500 mb-2">Missing a supplier?</h3>
+          <h3 className="font-bold text-primary-500 mb-2">{t('missingSupplier')}</h3>
           <p className="text-gray-600 text-sm">
-            Contact us to add more local organic suppliers to this list
+            {t('contactUsAdd')}
           </p>
         </div>
       </div>

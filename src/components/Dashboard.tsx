@@ -12,6 +12,7 @@ import {
   MessageCircle,
   ScanLine, // ✅ Import the scanner icon
 } from 'lucide-react';
+import { useI18n, languageToLocale } from '../i18n';
 
 interface DashboardProps {
   onFeatureSelect: (featureId: string) => void;
@@ -44,6 +45,7 @@ const getSubtitle = (language: string) => {
 };
 
 export default function Dashboard({ onFeatureSelect, selectedLanguage }: DashboardProps) {
+  const { t, language } = useI18n();
   const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [timeInfo, setTimeInfo] = useState<{ time: string; day: string; date: string }>({
@@ -97,9 +99,10 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const day = now.toLocaleDateString([], { weekday: 'long' });
-      const date = now.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+      const locale = languageToLocale(language as any);
+      const time = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      const day = now.toLocaleDateString(locale, { weekday: 'long' });
+      const date = now.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
       setTimeInfo({ time, day, date });
     };
     updateClock();
@@ -122,7 +125,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
                 <p className="text-lg font-semibold">
                   📍 {weather.area ? `${weather.area}, ` : ''}{weather.city}, {weather.country}
                 </p>
-                <p className="text-sm text-primary-100">Your current location</p>
+                <p className="text-sm text-primary-100">{t('currentLocation')}</p>
               </div>
               <div className="flex flex-col sm:items-end text-primary-50">
                 <div className="flex items-center gap-2">
@@ -140,7 +143,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
               {weather ? (
                 <>
                   <div className="text-xl font-bold">{Math.round(weather.temp)}°C</div>
-                  <div className="text-xs text-primary-100 mt-1">Cloudy</div>
+                  <div className="text-xs text-primary-100 mt-1">{t('cloudy')}</div>
                 </>
               ) : error ? (
                 <div className="text-xs text-red-200">{error}</div>
@@ -150,11 +153,11 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
             </div>
             <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
               <div className="text-xl font-bold">Good</div>
-              <div className="text-xs text-primary-100">Soil Health</div>
+              <div className="text-xs text-primary-100">{t('soilHealth')}</div>
             </div>
             <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
               <div className="text-xl font-bold">3</div>
-              <div className="text-xs text-primary-100">Active Alerts</div>
+              <div className="text-xs text-primary-100">{t('activeAlertsStat')}</div>
             </div>
           </div>
         </div>
@@ -165,7 +168,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
         {/* Featured - AI Photo Analysis */}
         <div className="mb-6">
           <h2 className="text-lg font-bold text-primary-500 mb-3 flex items-center gap-2">
-            <Sparkles size={20} className="text-yellow-500" /> Featured
+            <Sparkles size={20} className="text-yellow-500" /> {t('featured')}
           </h2>
           <button
             onClick={() => onFeatureSelect('photo')}
@@ -180,12 +183,10 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
                   AI POWERED
                 </div>
               </div>
-              <h3 className="text-2xl font-bold mb-2">AI Photo Analysis</h3>
-              <p className="text-green-100 mb-4">
-                Take a photo and get instant organic solutions powered by AI
-              </p>
+              <h3 className="text-2xl font-bold mb-2">{t('aiPhotoAnalysis')}</h3>
+              <p className="text-green-100 mb-4">{t('aiPhotoSub')}</p>
               <div className="flex items-center gap-2 text-green-100">
-                <span className="font-semibold">Try it now</span>
+                <span className="font-semibold">{t('tryItNow')}</span>
                 <ArrowRight size={20} />
               </div>
             </div>
@@ -197,7 +198,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
 
         {/* All Features */}
         <div>
-          <h2 className="text-lg font-bold text-primary-500 mb-4">All Features</h2>
+          <h2 className="text-lg font-bold text-primary-500 mb-4">{t('allFeatures')}</h2>
           <div className="grid grid-cols-2 gap-4">
             {features.map((feature) => {
               const Icon = feature.icon;
@@ -222,11 +223,10 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
         {/* Tips */}
         <div className="mt-8 card bg-gradient-to-r from-primary-100 to-secondary-100 border-2 border-primary-500">
           <h3 className="font-bold text-primary-500 mb-2 flex items-center gap-2">
-            <Sparkles size={20} /> Daily Tip
+            <Sparkles size={20} /> {t('dailyTip')}
           </h3>
           <p className="text-primary-700 text-sm">
-            Morning is the best time to inspect your plants for pests and diseases.
-            Early detection leads to better organic treatment outcomes!
+            {t('dailyTipText')}
           </p>
         </div>
       </div>
