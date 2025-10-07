@@ -10,7 +10,7 @@ import {
   ArrowRight,
   Clock,
   MessageCircle,
-  ScanLine, // ✅ Import the scanner icon
+  ScanLine, 
 } from 'lucide-react';
 import { useI18n, languageToLocale } from '../i18n';
 

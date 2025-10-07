@@ -5,114 +5,114 @@ import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft, Search } from 'lucide
 const mockGuides = [
   {
     id: 2,
-    title: 'Panchagavya',
-    category: 'Seed Treatment',
-    difficulty: 'Easy',
-    description: 'Five-cow-product growth booster',
+    titleKey: 'panchagavyaTitle',
+    categoryKey: 'seedTreatment',
+    difficultyKey: 'easy',
+    descriptionKey: 'panchagavyaDesc',
     steps: 7,
   },
   {
     id: 1,
-    title: 'Neem Oil Spray ',
-    category: 'Organic Sprays',
-    difficulty: 'Easy',
-    description: 'Natural pest control remedy',
+    titleKey: 'neemOilTitle',
+    categoryKey: 'organicSprays',
+    difficultyKey: 'easy',
+    descriptionKey: 'neemOilDesc',
     steps: 5,
   },
   {
     id: 6,
-    title: 'Beejamrutha',
-    category: 'Seed Treatment',
-    difficulty: 'Medium',
-    description: 'Natural seed treatment solution',
+    titleKey: 'beejamruthaTitle',
+    categoryKey: 'seedTreatment',
+    difficultyKey: 'medium',
+    descriptionKey: 'beejamruthaDesc',
     steps: 7,
   },
    {
     id: 7,
-    title: 'Trichoderma',
-    category: 'Seed Treatment',
-    difficulty: 'Medium',
-    description: 'Seed treatment microbial solution',
+    titleKey: 'trichodermaTitle',
+    categoryKey: 'seedTreatment',
+    difficultyKey: 'medium',
+    descriptionKey: 'trichodermaDesc',
     steps: 7,
   },
   {
     id: 5,
-    title: 'Garlic-Chilli Extract',
-    category: 'Organic Sprays',
-    difficulty: 'Medium',
-    description: 'Organic insect repellent spray',
+    titleKey: 'garlicChilliTitle',
+    categoryKey: 'organicSprays',
+    difficultyKey: 'medium',
+    descriptionKey: 'garlicChilliDesc',
     steps: 5,
   },
   {
     id: 8,
-    title: 'Crop Rotation',
-    category: 'Soil Treatment',
-    difficulty: 'Easy',
-    description: 'Traditional bio-pesticide solution',
+    titleKey: 'cropRotationTitle',
+    categoryKey: 'soilTreatment',
+    difficultyKey: 'easy',
+    descriptionKey: 'cropRotationDesc',
     steps: 4,
   },
   {
     id: 3,
-    title: 'Manure',
-    category: 'Soil Treatment',
-    difficulty: 'Easy',
-    description: 'Animal waste used fertilizer',
+    titleKey: 'manureTitle',
+    categoryKey: 'soilTreatment',
+    difficultyKey: 'easy',
+    descriptionKey: 'manureDesc',
     steps: 4,
   },
   {
     id: 9,
-    title: 'Compost',
-    category: 'Soil Treatment',
-    difficulty: 'Easy',
-    description: 'Decomposed organic waste fertilizer',
+    titleKey: 'compostTitle',
+    categoryKey: 'soilTreatment',
+    difficultyKey: 'easy',
+    descriptionKey: 'compostDesc',
     steps: 4,
   },
   {
     id: 4,
-    title: 'Cow-Urine Mixture',
-    category: 'Organic Sprays',
-    difficulty: 'Medium',
-    description: 'Traditional bio-pesticide solution',
+    titleKey: 'garlicChilliTitle',
+    categoryKey: 'organicSprays',
+    difficultyKey: 'medium',
+    descriptionKey: 'garlicChilliDesc',
     steps: 5,
   },
 ];
 
 const mockGuideDetails = {
-  title: 'Neem Oil Pest Control',
-  description: 'An effective organic solution to control common pests without harmful chemicals',
+  titleKey: 'neemOilTitle',
+  descriptionKey: 'neemOilDesc',
   steps: [
     {
       number: 1,
-      title: 'Gather Materials',
-      description: 'Collect neem oil, water, and a spray bottle. Use pure neem oil for best results.',
+      titleKey: 'ingredientsLabel',
+      description: 'Cow dung ,cow ghee ,cow urine, cow milk, cow curd, jaggery, tender coconut water, banana, water.',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858376/clip_1_bfpsn8.mp4', 
       hasAudio: true,
     },
     {
       number: 2,
-      title: 'Mix Solution',
-      description: 'Add 2 tablespoons of neem oil to 1 liter of water. Mix thoroughly.',
+      titleKey: 'preparationLabel',
+      description: 'Mix cow dung and ghee in a container, cover and stir twice daily.',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858384/clip_2_bcgthl.mp4',
       hasAudio: true,
     },
     {
       number: 3,
-      title: 'Add Soap (Optional)',
-      description: 'Add a few drops of mild organic soap to help the oil mix with water.',
+      titleKey: 'preparationLabel',
+      description: 'Add cow urine, milk, curd, jaggery, coconut water, bananas and water mix well.',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858386/clip_3_wgxsyv.mp4',
       hasAudio: true,
     },
     {
       number: 4,
-      title: 'Apply to Plants',
-      description: 'Spray on affected plants, covering both top and bottom of leaves.',
+      titleKey: 'preparationLabel',
+      description: 'let it ferment for 18 days , stirring twice daily for aeration.',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858387/clip_4_tad7ex.mp4',
       hasAudio: true,
     },
     {
       number: 5,
-      title: 'Repeat Treatment',
-      description: 'Reapply every 7-10 days until pests are controlled.',
+      titleKey: 'applicationLabel',
+      description: 'After 20 days, filter the brown fermented liquid for use as a pest control spray.',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858390/clip_5_owu8jp.mp4',
       hasAudio: true,
     },
@@ -126,17 +126,19 @@ export default function Guides() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const categories = ['All', 'Organic Sprays', 'Seed Treatment', 'Soil Treatment', 'Harvesting'];
+  const categories = ['All', 'organicSprays', 'seedTreatment', 'soilTreatment', 'harvesting'];
 
   const handlePlayAudio = (stepNumber: number) => {
     setPlayingAudio(playingAudio === stepNumber ? null : stepNumber);
   };
 
   const filteredGuides = mockGuides.filter((guide) => {
-    const matchesCategory = selectedCategory === 'All' || guide.category === selectedCategory;
+    const guideTitle = t(guide.titleKey).toLowerCase();
+    const guideDesc = t(guide.descriptionKey).toLowerCase();
+    const matchesCategory = selectedCategory === 'All' || guide.categoryKey === selectedCategory;
     const matchesSearch =
-      guide.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      guide.description.toLowerCase().includes(searchQuery.toLowerCase());
+      guideTitle.includes(searchQuery.toLowerCase()) ||
+      guideDesc.includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -151,11 +153,11 @@ export default function Guides() {
               className="flex items-center gap-2 text-primary-100 hover:text-white"
             >
               <ArrowLeft size={20} />
-              <span>Back</span>
+              <span>{t('back')}</span>
             </button>
             <div className="flex items-center gap-2 bg-primary-100 text-primary-500 px-3 py-1 rounded-full text-sm font-semibold">
               <WifiOff size={14} />
-              <span>Available Offline</span>
+              <span>{t('availableOffline')}</span>
             </div>
           </div>
         </div>
@@ -163,12 +165,12 @@ export default function Guides() {
         <div className="max-w-2xl mx-auto">
           {/* Guide Title */}
           <div className="card m-4">
-            <h1 className="text-2xl font-bold text-primary-500 mb-2">Panchagavya</h1>
-             <p className="text-gray-600 mb-4">Enter your guide details here. This text will appear directly in the output.</p>
+            <h1 className="text-2xl font-bold text-primary-500 mb-2">{t(mockGuideDetails.titleKey)}</h1>
+             <p className="text-gray-600 mb-4">{t('panchagavyaDesc')}</p>
             <div className="flex items-center gap-4 text-sm text-secondary-500">
-              <span>{mockGuideDetails.steps.length} Steps</span>
+              <span>{mockGuideDetails.steps.length} {t('stepsSuffix')}</span>
               <span>•</span>
-              <span>15 mins</span>
+              <span>20 Days</span>
             </div>
           </div>
 
@@ -180,7 +182,7 @@ export default function Guides() {
                   <div className="w-10 h-10 bg-primary-500 text-white rounded-full flex items-center justify-center font-bold">
                     {step.number}
                   </div>
-                  <h3 className="text-lg font-bold text-primary-500">{step.title}</h3>
+                  <h3 className="text-lg font-bold text-primary-500">{t(step.titleKey)}</h3>
                 </div>
 
                 <video
@@ -204,9 +206,7 @@ export default function Guides() {
                   >
                     <Play size={20} />
                     <span>
-                      {playingAudio === step.number
-                        ? 'Playing Audio (Telugu)'
-                        : 'Play Audio (Telugu)'}
+                      {playingAudio === step.number ? t('playingAudio') : t('playAudio')}
                     </span>
                   </button>
                 )}
@@ -217,7 +217,7 @@ export default function Guides() {
           {/* Completion Message */}
           <div className="m-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
             <p className="text-yellow-800 text-center font-medium">
-              Remember to log your results in the "My Logs" tab to track effectiveness!
+              {t('rememberLog')}
             </p>
           </div>
         </div>
@@ -239,7 +239,7 @@ export default function Guides() {
         {/* Offline Banner */}
         <div className="bg-primary-100 text-primary-500 px-4 py-3 flex items-center justify-center gap-2">
           <WifiOff size={18} />
-          <span className="font-semibold">All guides work offline</span>
+          <span className="font-semibold">{t('guidesOffline')}</span>
         </div>
 
         {/* 🔍 Search Bar */}
@@ -248,7 +248,7 @@ export default function Guides() {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary-400" size={18} />
             <input
               type="text"
-              placeholder="Search guides..."
+              placeholder={t('searchGuidesPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-400 text-sm"
@@ -258,7 +258,7 @@ export default function Guides() {
 
         {/* Categories */}
         <div className="p-4">
-          <h2 className="text-lg font-bold text-primary-500 mb-3">Browse by Category</h2>
+          <h2 className="text-lg font-bold text-primary-500 mb-3">{t('browseByCategory')}</h2>
           <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map((category) => (
               <button
@@ -270,7 +270,7 @@ export default function Guides() {
                     : 'bg-white text-primary-500 border border-gray-200 hover:bg-primary-50'
                 }`}
               >
-                {category}
+                {category === 'All' ? 'All' : t(category)}
               </button>
             ))}
           </div>
@@ -278,7 +278,7 @@ export default function Guides() {
 
         {/* Guides List */}
         <div className="px-4 space-y-3">
-          <h2 className="text-lg font-bold text-primary-500 mb-3">Popular Guides</h2>
+          <h2 className="text-lg font-bold text-primary-500 mb-3">{t('popularGuides')}</h2>
           {filteredGuides.length > 0 ? (
             filteredGuides.map((guide) => (
               <button
@@ -291,23 +291,23 @@ export default function Guides() {
                     <BookOpen size={28} className="text-primary-500" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-primary-500 mb-1">{guide.title}</h3>
-                    <p className="text-gray-600 text-sm mb-2">{guide.description}</p>
+                    <h3 className="font-bold text-primary-500 mb-1">{t(guide.titleKey)}</h3>
+                    <p className="text-gray-600 text-sm mb-2">{t(guide.descriptionKey)}</p>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
-                        {guide.category}
+                        {t(guide.categoryKey)}
                       </span>
                       <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs">
-                        {guide.steps} steps
+                        {guide.steps} {t('stepsSuffix')}
                       </span>
                       <span
                         className={`px-2 py-1 rounded text-xs font-semibold ${
-                          guide.difficulty === 'Easy'
+                          guide.difficultyKey === 'easy'
                             ? 'bg-green-100 text-green-700'
                             : 'bg-yellow-100 text-yellow-700'
                         }`}
                       >
-                        {guide.difficulty}
+                        {t(guide.difficultyKey)}
                       </span>
                     </div>
                   </div>
@@ -316,7 +316,7 @@ export default function Guides() {
               </button>
             ))
           ) : (
-            <p className="text-center text-gray-500 text-sm">No guides found matching your search.</p>
+            <p className="text-center text-gray-500 text-sm">{t('noGuidesFound')}</p>
           )}
         </div>
       </div>

@@ -255,7 +255,7 @@ export default function App() {
             {!loggedIn ? (
               <div>
                 <h2 className="text-xl font-semibold mb-4 text-center">
-                  {isSignup ? 'Sign Up' : otpSent ? 'Enter OTP' : 'Login'}
+                  {isSignup ? t('signUp') : otpSent ? t('enterOtp') : t('login')}
                 </h2>
                 <div className="space-y-3">
                   {!otpSent && (
@@ -264,7 +264,7 @@ export default function App() {
                         <>
                           <input
                             type="text"
-                            placeholder="Name"
+                            placeholder={t('nameLabel')}
                             value={tempData.name}
                             onChange={(e) =>
                               setTempData({ ...tempData, name: e.target.value })
@@ -273,7 +273,7 @@ export default function App() {
                           />
                           <input
                             type="text"
-                            placeholder="Major Crops Grown"
+                            placeholder={t('cropsPlaceholder')}
                             value={tempData.crops}
                             onChange={(e) =>
                               setTempData({ ...tempData, crops: e.target.value })
@@ -287,16 +287,16 @@ export default function App() {
                             }
                             className="w-full border rounded-lg p-2"
                           >
-                            <option value="">Select Farming Type</option>
-                            <option value="Organic">Organic</option>
-                            <option value="Conventional">Conventional</option>
-                            <option value="Mixed">Mixed</option>
+                            <option value="">{t('selectFarmingType')}</option>
+                            <option value="Organic">{t('organic')}</option>
+                            <option value="Conventional">{t('conventional')}</option>
+                            <option value="Mixed">{t('mixed')}</option>
                           </select>
                         </>
                       )}
                       <input
                         type="tel"
-                        placeholder="Phone Number"
+                        placeholder={t('phonePlaceholder')}
                         value={tempData.phone}
                         onChange={(e) =>
                           setTempData({ ...tempData, phone: e.target.value })
@@ -309,7 +309,7 @@ export default function App() {
                   {otpSent && (
                     <input
                       type="text"
-                      placeholder="Enter OTP"
+                      placeholder={t('enterOtp')}
                       value={tempData.otp}
                       onChange={(e) =>
                         setTempData({ ...tempData, otp: e.target.value })
@@ -322,28 +322,28 @@ export default function App() {
                     onClick={handleLoginSubmit}
                     className="w-full bg-primary-600 text-white py-2 rounded-lg mt-2"
                   >
-                    {otpSent ? 'Verify OTP' : 'Continue'}
+                    {otpSent ? t('verifyOtp') : t('continueBtn')}
                   </button>
 
                   <p className="text-center text-sm mt-3 text-gray-600">
                     {isSignup ? (
                       <>
-                        Already have an account?{' '}
+                        {t('alreadyHaveAccount')}{' '}
                         <button
                           className="text-primary-600"
                           onClick={() => setIsSignup(false)}
                         >
-                          Login
+                          {t('login')}
                         </button>
                       </>
                     ) : (
                       <>
-                        New here?{' '}
+                        {t('newHere')}{' '}
                         <button
                           className="text-primary-600"
                           onClick={() => setIsSignup(true)}
                         >
-                          Sign Up
+                          {t('signUp')}
                         </button>
                       </>
                     )}
@@ -353,19 +353,19 @@ export default function App() {
             ) : (
               <div>
                 <h2 className="text-xl font-semibold text-center mb-4">
-                  Profile
+                  {t('profileTitle')}
                 </h2>
-                <p><strong>Name:</strong> {user.name}</p>
-                <p><strong>Phone:</strong> {user.phone}</p>
-                <p><strong>Crops:</strong> {user.crops}</p>
-                <p><strong>Farming Type:</strong> {user.type}</p>
+                <p><strong>{t('nameField')}:</strong> {user.name}</p>
+                <p><strong>{t('phoneField')}:</strong> {user.phone}</p>
+                <p><strong>{t('cropsField')}:</strong> {user.crops}</p>
+                <p><strong>{t('farmingTypeField')}:</strong> {user.type}</p>
 
                 <button
                   onClick={handleLogout}
                   className="w-full bg-red-500 text-white py-2 rounded-lg mt-4 flex items-center justify-center space-x-2"
                 >
                   <LogOut size={18} />
-                  <span>Logout</span>
+                  <span>{t('logout')}</span>
                 </button>
               </div>
             )}
