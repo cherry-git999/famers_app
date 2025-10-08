@@ -96,7 +96,7 @@ export default function Suppliers() {
                       key={index}
                       className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm"
                     >
-                      {product}
+                      {t(`product${product.replace(/\s+/g, '')}`)}
                     </span>
                   ))}
                 </div>

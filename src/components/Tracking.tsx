@@ -6,31 +6,31 @@ const mockLogs = [
   {
     id: 1,
     date: '2025-08-28',
-    solution: 'Neem Oil Pest Control',
-    outcome: 'Aphids reduced by 80% within 3 days. Plants looking healthier.',
+    solution: 'logNeemOilPestControl',
+    outcome: 'logNeemOilPestControlOutcome',
     rating: 5,
-    crop: 'Tomato',
+    crop: 'cropTomato',
   },
   {
     id: 2,
     date: '2025-09-20',
-    solution: 'Compost Tea Application',
-    outcome: 'Noticeable improvement in leaf color and plant vigor after 1 week.',
+    solution: 'logCompostTeaApplication',
+    outcome: 'logCompostTeaApplicationOutcome',
     rating: 4,
-    crop: 'Mixed Vegetables',
+    crop: 'cropMixedVegetables',
   },
   {
     id: 3,
     date: '2025-10-11',
-    solution: 'Companion Planting',
-    outcome: 'Marigolds successfully deterred pests from nearby vegetables.',
+    solution: 'logCompanionPlanting',
+    outcome: 'logCompanionPlantingOutcome',
     rating: 5,
-    crop: 'Okra',
+    crop: 'cropOkra',
   },
 ];
 
 export default function Tracking() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [logs, setLogs] = useState(mockLogs);
   const [showNewLog, setShowNewLog] = useState(false);
   const [newLog, setNewLog] = useState({
@@ -216,23 +216,22 @@ export default function Tracking() {
                     <div className="flex items-center gap-2 text-sm text-gray-500">
                       <Calendar size={16} />
                       <span>
-                        {new Date(log.date).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        {new Date(log.date).toLocaleDateString(
+                          language === 'hi' ? 'hi-IN' : language === 'te' ? 'te-IN' : 'en-US',
+                          { month: 'short', day: 'numeric', year: 'numeric' }
+                        )}
                       </span>
                     </div>
                     <span className="bg-primary-100 text-primary-500 px-2 py-1 rounded text-xs font-semibold">
-                      {log.crop}
+                      {t(log.crop)}
                     </span>
                   </div>
 
                   {/* Solution */}
-                  <h3 className="text-lg font-bold text-primary-500 mb-2">{log.solution}</h3>
+                  <h3 className="text-lg font-bold text-primary-500 mb-2">{t(log.solution)}</h3>
 
                   {/* Outcome */}
-                  <p className="text-gray-700 text-sm mb-4">{log.outcome}</p>
+                  <p className="text-gray-700 text-sm mb-4">{t(log.outcome)}</p>
 
                   {/* Rating and Effectiveness */}
                   <div className="border-t border-gray-100 pt-4">

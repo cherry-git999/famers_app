@@ -10,7 +10,7 @@ import {
   ArrowRight,
   Clock,
   MessageCircle,
-  ScanLine, 
+  ScanLine, // ✅ Import the scanner icon
 } from 'lucide-react';
 import { useI18n, languageToLocale } from '../i18n';
 
@@ -45,7 +45,8 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     { id: 'calendar', icon: Calendar, title: t('advisoryCalendar'), subtitle: t('planAdvisorySub'), description: t('planAdvisorySub'), color: 'bg-gradient-to-br from-orange-500 to-orange-600' },
     { id: 'tracking', icon: ClipboardList, title: t('mySuccessLogs'), subtitle: t('trackBest'), description: t('trackBest'), color: 'bg-gradient-to-br from-indigo-500 to-indigo-600' },
     { id: 'community', icon: Users, title: t('communityHeader'), subtitle: t('communitySub'), description: t('communitySub'), color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
-    { id: 'suppliers', icon: MapPin, title: t('localSuppliers'), subtitle: t('findSuppliersSub'), description: t('certifiedSuppliers'), color: 'bg-gradient-to-br from-teal-500 to-teal-600' }
+    { id: 'suppliers', icon: MapPin, title: t('localSuppliers'), subtitle: t('findSuppliersSub'), description: t('certifiedSuppliers'), color: 'bg-gradient-to-br from-teal-500 to-teal-600' },
+    
   ];
   const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,8 +70,14 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
             if (!weatherResp.ok) throw new Error('Failed to fetch weather');
             const weatherData = await weatherResp.json();
 
-            const geoUrl = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
-            const geoResp = await fetch(geoUrl);
+            const acceptLang = languageToLocale(language as any);
+            const geoUrl = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1`;
+            const geoResp = await fetch(geoUrl, {
+              headers: {
+                'Accept-Language': acceptLang,
+                'User-Agent': 'FarmAI/1.0 (contact@example.com)'
+              }
+            });
             const geoData = await geoResp.json();
             const area =
               geoData.address.suburb ||
@@ -81,7 +88,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
 
             setWeather({
               temp: weatherData.main.temp,
-              city: weatherData.name,
+              city: geoData.address.city || geoData.address.town || geoData.address.village || weatherData.name,
               country: weatherData.sys.country,
               area,
             });
@@ -94,7 +101,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     } else {
       setError('Geolocation not supported');
     }
-  }, []);
+  }, [language]);
 
   // Update time, day, and date every second
   useEffect(() => {
@@ -109,7 +116,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     updateClock();
     const interval = setInterval(updateClock, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [language]);
 
   return (
     <div className="min-h-screen bg-primary-50">
@@ -153,7 +160,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
               )}
             </div>
             <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
-              <div className="text-xl font-bold">Good</div>
+              <div className="text-xl font-bold">{t('good')}</div>
               <div className="text-xs text-primary-100">{t('soilHealth')}</div>
             </div>
             <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
