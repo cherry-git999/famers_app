@@ -4,32 +4,32 @@ import { Calendar as CalendarIcon, AlertTriangle, Sprout, Scissors, ChevronRight
 
 // === Mock Data (shifted to October 2025) ===
 const mockEvents = [
-  { id: 1, date: '2025-10-06', title: '🌦️ Rain predicted – delay Panchagavya spray by 2 days.', type: '', crop: 'Paddy'},
-  { id: 2, date: '2025-10-12', title: '🌾 “Apply Neem seed extract for pest prevention this week.”', type: '', crop: 'Paddy' },
-  { id: 3, date: '2025-10-20', title: '💧 “Humidity above 80% — sheath blight risk high, spray Pseudomonas.”', type: '', crop: 'Paddy' },
-  { id: 4, date: '2025-10-26', title: '🌿 “Repeat Jeevamrutham drench before irrigation.”', type: '', crop: 'Paddy' },
-  { id: 5, date: '2025-10-30', title: '🌱 “After harvest, apply Trichoderma to decompose paddy straw.”', type: '', crop: 'Paddy' },
+  { id: 1, date: '2025-10-06', titleKey: 'rainPredictedDelay', type: '', cropKey: 'paddy'},
+  { id: 2, date: '2025-10-12', titleKey: 'applyNeemSeedExtract', type: '', cropKey: 'paddy' },
+  { id: 3, date: '2025-10-20', titleKey: 'humidityAbove80SheathBlightRisk', type: '', cropKey: 'paddy' },
+  { id: 4, date: '2025-10-26', titleKey: 'repeatJeevamruthamDrench', type: '', cropKey: 'paddy' },
+  { id: 5, date: '2025-10-30', titleKey: 'afterHarvestApplyTrichoderma', type: '', cropKey: 'paddy' },
 ];
 
 const mockAlerts = [
   {
     id: 1,
-    title: 'High Risk of Leaf Folder Infestation',
-    description: 'Regularly inspect leaves for folding and apply neem oil spray (3%) or Trichogramma cards.',
+    titleKey: 'highRiskLeafFolderInfestation',
+    descriptionKey: 'regularlyInspectLeavesFolding',
     severity: 'high',
     validUntil: '20-10-2025', // changed to DD-MM-YYYY
   },
   {
     id: 2,
-    title: 'Blast Disease Alert',
-    description: 'Cloudy weather and continuous dew promote blast infection.',
+    titleKey: 'blastDiseaseAlert',
+    descriptionKey: 'cloudyWeatherContinuousDew',
     severity: 'medium',
     validUntil: '20-10-2025', // changed to DD-MM-YYYY
   },
   {
     id: 3,
-    title: 'Brown Spot Risk',
-    description: 'Deficient nitrogen and high humidity may increase brown spot incidence.',
+    titleKey: 'brownSpotRisk',
+    descriptionKey: 'deficientNitrogenHighHumidity',
     severity: 'low',
     validUntil: '28-10-2025', // changed to DD-MM-YYYY
   },
@@ -148,11 +148,11 @@ export default function CalendarView() {
       <div className="max-w-2xl mx-auto p-4 space-y-6">
         {/* Calendar */}
         <div className="card">
-          <h2 className="text-xl font-bold text-primary-500 text-center mb-6">October 2025</h2>
+          <h2 className="text-xl font-bold text-primary-500 text-center mb-6">{t('october2025')}</h2>
 
           {/* Week Days */}
           <div className="grid grid-cols-7 gap-1 mb-4">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+            {[t('sun'), t('mon'), t('tue'), t('wed'), t('thu'), t('fri'), t('sat')].map((day) => (
               <div key={day} className="text-center text-sm font-semibold text-secondary-500 py-2">
                 {day}
               </div>
@@ -194,7 +194,7 @@ export default function CalendarView() {
         {/* Events */}
         <div>
           <h2 className="text-lg font-bold text-primary-500 mb-4">
-            {t('eventsFor')} {selectedDate}
+            {t('eventsForDay')} {selectedDate}
           </h2>
           {todaysEvents.length > 0 ? (
             <div className="space-y-3">
@@ -205,8 +205,8 @@ export default function CalendarView() {
                       {getEventIcon(event.type)}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-bold text-primary-500">{event.title}</h3>
-                      <p className="text-gray-600 text-sm">{event.crop}</p>
+                      <h3 className="font-bold text-primary-500">{t(event.titleKey)}</h3>
+                      <p className="text-gray-600 text-sm">{t(event.cropKey)}</p>
                     </div>
                     <ChevronRight size={20} className="text-secondary-500" />
                   </div>
@@ -235,16 +235,16 @@ export default function CalendarView() {
                   className={`p-4 rounded-lg border-2 ${styles.bg} ${styles.border}`}
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className={`font-bold ${styles.text} flex-1 mr-3`}>{alert.title}</h3>
+                    <h3 className={`font-bold ${styles.text} flex-1 mr-3`}>{t(alert.titleKey)}</h3>
                     <span
                       className={`px-2 py-1 rounded text-xs font-bold text-white ${styles.badge}`}
                     >
                       {alert.severity.toUpperCase()}
                     </span>
                   </div>
-                  <p className="text-gray-700 text-sm mb-2">{alert.description}</p>
+                  <p className="text-gray-700 text-sm mb-2">{t(alert.descriptionKey)}</p>
                   <p className="text-gray-600 text-xs">
-                    {t('validUntil')} {alert.validUntil}
+                    {t('validUntilDate')} {alert.validUntil}
                   </p>
                 </div>
               );

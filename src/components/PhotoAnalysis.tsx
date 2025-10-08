@@ -92,55 +92,52 @@ export default function PhotoAnalysis() {
     setTimeout(() => {
       const result = {
         title: t('smartDiagnosisTitle'),
-        crop: "Rice / Paddy",
-        disease: "Rice Blast",
-        commonName: "Rice Blast / Leaf Blast",
-        scientificName: "Magnaporthe oryzae",
+        crop: t('ricePaddy'),
+        disease: t('riceBlast'),
+        commonName: t('riceBlastLeafBlast'),
+        scientificName: t('magnaportheOryzae'),
         symptoms: [
-          "Diamond or spindle-shaped gray spots with brown borders on leaves.",
-          "Severe infection leads to drying and leaf death.",
-          "Neck blast appears on panicle neck, causing unfilled grains.",
+          t('diamondSpindleShapedGraySpots'),
+          t('severeInfectionLeadsDrying'),
+          t('neckBlastAppearsPanicle'),
         ],
-        spread:
-          "Airborne spores, rain splash, and infected seeds are primary carriers.",
+        spread: t('airborneSporesRainSplash'),
         organicSolutions: [
           {
-            name: "Neem oil spray",
-            content: `Ingredients: 5 kg of fresh, shade-dried neem kernels, 10 liters of water, 100 g of neutral soap (e.g., khadi soap).
-Preparation: Gently pound the neem kernels to get a coarse powder. Do not crush excessively, as this can release the oil.
-Put the powder in a muslin cloth pouch and soak it overnight in 10 liters of water.
-In the morning, squeeze and knead the pouch to extract the milky-white liquid.
-Dissolve 100 g of soap in a small amount of warm water and add it to the neem extract. This acts as an emulsifier and sticker.
-Dilute the mixture with more water to make 100 liters of 5% NSKE spray.
-Application: Spray directly into the maize whorl, preferably in the late afternoon.`,
+            name: t('neemOilSpray'),
+            content: `${t('ingredientsNeemOilSpray')}
+${t('preparationNeemOilSpray')}
+${t('preparationNeemOilSpray2')}
+${t('preparationNeemOilSpray3')}
+${t('preparationNeemOilSpray4')}
+${t('preparationNeemOilSpray5')}
+${t('applicationNeemOilSpray')}`,
           },
         ],
         traditionalSolutions: [
           {
-            name: "Tulsi and Bael",
-            content:
-              "When sprayed on infected fields, they can lead to significant recovery.",
+            name: t('tulsiAndBael'),
+            content: t('whenSprayedInfectedFields'),
           },
           {
-            name: "Cow's urine",
-            content:
-              "Soaking paddy seeds in diluted cow's urine before sowing reduces the incidence of rice blast.",
+            name: t('cowsUrine'),
+            content: t('soakingPaddySeedsDiluted'),
           },
         ],
         causes: [
-          "High humidity, frequent rain, and prolonged leaf wetness help fungus spread.",
-          "Humidity: 90% and above with wet leaves.",
-          "Temperature: 25–28°C optimal.",
-          "Weather: Cloudy skies and frequent rainfall.",
-          "Soil Fertility: High nitrogen levels promote the disease.",
+          t('highHumidityFrequentRain'),
+          t('humidity90AboveWetLeaves'),
+          t('temperature25To28Optimal'),
+          t('weatherCloudySkiesFrequent'),
+          t('soilFertilityHighNitrogen'),
         ],
         preventiveMeasures: [
-          "Remove crop residues and weeds.",
-          "Proper water management.",
-          "Ensure spacing for air circulation.",
-          "Timely sowing to avoid disease peaks.",
-          "Apply Neem or Trichoderma sprays.",
-          "Regular monitoring; remove infected plants.",
+          t('removeCropResiduesWeeds'),
+          t('properWaterManagement'),
+          t('ensureSpacingAirCirculation'),
+          t('timelySowingAvoidDisease'),
+          t('applyNeemTrichodermaSprays'),
+          t('regularMonitoringRemoveInfected'),
         ],
       };
       setAnalysisResult(result);
@@ -182,7 +179,7 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
         const text = utterRef.current.text;
         const newUtter = new SpeechSynthesisUtterance(text);
         newUtter.lang = languageToLocale(language as any);
-        newUtter.rate = 0.95;
+        newUtter.rate = 0.8;
         newUtter.pitch = 1;
         newUtter.onstart = () => setTtsStatus("playing");
         newUtter.onend = () => setTtsStatus("idle");
@@ -194,29 +191,57 @@ Application: Spray directly into the maize whorl, preferably in the late afterno
     }
 
     // Idle state: start fresh
-    const text = `
-${t('cropLabel')}: ${analysisResult.crop}.
-${t('diseaseLabel')}: ${analysisResult.disease}.
-${t('commonNameLabel')}: ${analysisResult.commonName}.
-${t('scientificNameLabel')}: ${analysisResult.scientificName}.
-${t('symptomsTitle')}: ${analysisResult.symptoms.join("; ")}.
-${t('organicSolutionsTitle')}: ${analysisResult.organicSolutions
-      .map((o: any) => o.name + ": " + o.content)
-      .join("; ")}.
-${t('traditionalSolutionsTitle')}: ${analysisResult.traditionalSolutions
-      .map((ti: any) => ti.name + ": " + ti.content)
-      .join("; ")}.
-${t('causesTitle')}: ${analysisResult.causes.join("; ")}.
-${t('preventiveMeasuresTitle')}: ${analysisResult.preventiveMeasures.join("; ")}.
-    `;
+    const text = `${t('cropLabel')}: ${analysisResult.crop}. ${t('diseaseLabel')}: ${analysisResult.disease}. ${t('commonNameLabel')}: ${analysisResult.commonName}. ${t('scientificNameLabel')}: ${analysisResult.scientificName}. ${t('symptomsTitle')}: ${analysisResult.symptoms.join(". ")}. ${t('organicSolutionsTitle')}: ${analysisResult.organicSolutions.map((o: any) => o.name + ": " + o.content.substring(0, 200) + "...").join(". ")}. ${t('traditionalSolutionsTitle')}: ${analysisResult.traditionalSolutions.map((ti: any) => ti.name + ": " + ti.content).join(". ")}. ${t('causesTitle')}: ${analysisResult.causes.join(". ")}. ${t('preventiveMeasuresTitle')}: ${analysisResult.preventiveMeasures.join(". ")}.`;
 
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = languageToLocale(language as any);
-    utter.rate = 0.95;
+    
+    // Enhanced voice selection for Telugu
+    if (language === 'te') {
+      // Wait for voices to load if not available
+      const setTeluguVoice = () => {
+        const voices = synth.getVoices();
+        const teluguVoice = voices.find(voice => 
+          voice.lang === 'te-IN' || 
+          voice.lang === 'te' ||
+          voice.name.toLowerCase().includes('telugu') ||
+          voice.name.toLowerCase().includes('india')
+        );
+        
+        if (teluguVoice) {
+          utter.voice = teluguVoice;
+          utter.lang = teluguVoice.lang;
+        } else {
+          // Fallback to Hindi or English Indian voice
+          const hindiVoice = voices.find(voice => 
+            voice.lang === 'hi-IN' || 
+            voice.name.toLowerCase().includes('hindi')
+          );
+          if (hindiVoice) {
+            utter.voice = hindiVoice;
+            utter.lang = 'hi-IN';
+          } else {
+            utter.lang = 'en-IN'; // Indian English as last resort
+          }
+        }
+      };
+      
+      if (synth.getVoices().length === 0) {
+        synth.onvoiceschanged = setTeluguVoice;
+      } else {
+        setTeluguVoice();
+      }
+    } else {
+      utter.lang = languageToLocale(language as any);
+    }
+    
+    utter.rate = 0.8;
     utter.pitch = 1;
     utter.onstart = () => setTtsStatus("playing");
     utter.onend = () => setTtsStatus("idle");
-    utter.onerror = () => setTtsStatus("idle");
+    utter.onerror = (event) => {
+      console.log('TTS Error:', event.error, 'Language:', language);
+      setTtsStatus("idle");
+    };
 
     utterRef.current = utter;
     synth.speak(utter);

@@ -260,9 +260,9 @@ export default function Tracking() {
           <div className="flex gap-3">
             <ClipboardList size={24} className="text-primary-500 flex-shrink-0" />
             <div>
-              <h3 className="font-bold text-primary-500 mb-2">Keep tracking!</h3>
+              <h3 className="font-bold text-primary-500 mb-2">{t('keepTracking')}</h3>
               <p className="text-primary-700 text-sm">
-                Regular logging helps you identify the most effective organic solutions for your specific crops and conditions.
+                {t('regularLoggingHelps')}
               </p>
             </div>
           </div>

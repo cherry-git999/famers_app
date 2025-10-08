@@ -84,35 +84,35 @@ const mockGuideDetails = {
     {
       number: 1,
       titleKey: 'ingredientsLabel',
-      description: 'Cow dung ,cow ghee ,cow urine, cow milk, cow curd, jaggery, tender coconut water, banana, water.',
+      descriptionKey: 'ingredientsDescription',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858376/clip_1_bfpsn8.mp4', 
       hasAudio: true,
     },
     {
       number: 2,
       titleKey: 'preparationLabel',
-      description: 'Mix cow dung and ghee in a container, cover and stir twice daily.',
+      descriptionKey: 'preparationDescription1',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858384/clip_2_bcgthl.mp4',
       hasAudio: true,
     },
     {
       number: 3,
       titleKey: 'preparationLabel',
-      description: 'Add cow urine, milk, curd, jaggery, coconut water, bananas and water mix well.',
+      descriptionKey: 'preparationDescription2',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858386/clip_3_wgxsyv.mp4',
       hasAudio: true,
     },
     {
       number: 4,
       titleKey: 'preparationLabel',
-      description: 'let it ferment for 18 days , stirring twice daily for aeration.',
+      descriptionKey: 'preparationDescription3',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858387/clip_4_tad7ex.mp4',
       hasAudio: true,
     },
     {
       number: 5,
       titleKey: 'applicationLabel',
-      description: 'After 20 days, filter the brown fermented liquid for use as a pest control spray.',
+      descriptionKey: 'applicationDescription',
       videoUrl: 'https://res.cloudinary.com/dzhicz6yl/video/upload/v1759858390/clip_5_owu8jp.mp4',
       hasAudio: true,
     },
@@ -193,7 +193,7 @@ export default function Guides() {
                   Your browser does not support the video tag.
                 </video>
 
-                <p className="text-gray-700 mb-4">{step.description}</p>
+                <p className="text-gray-700 mb-4">{t(step.descriptionKey)}</p>
 
                 {step.hasAudio && (
                   <button

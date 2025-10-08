@@ -5,10 +5,9 @@ import { useI18n } from '../i18n';
 const mockPosts = [
 	{
 		id: 1,
-		author: 'Ravi Kumar',
-		time: '2 hours ago',
-		content:
-			'Successfully controlled aphids on my tomato plants using neem oil! The plants are recovering well.',
+		authorKey: 'raviKumar',
+		timeKey: 'twoHoursAgo',
+		contentKey: 'successfullyControlledAphids',
 		imageUrl: ('/p1.jpg'), 
 		likes: 24,
 		comments: 8,
@@ -16,10 +15,9 @@ const mockPosts = [
 	},
 	{
 		id: 2,
-		author: 'Lakshmi Devi',
-		time: '5 hours ago',
-		content:
-			'I treated  ragi seeds with Beejamrutha this season and noticed faster sprouting & stronger roots.',
+		authorKey: 'lakshmiDevi',
+		timeKey: 'fiveHoursAgo',
+		contentKey: 'treatedRagiSeedsBeejamrutha',
 		imageUrl: ('/p2.jpg'), 
 		likes: 42,
 		comments: 15,
@@ -27,10 +25,9 @@ const mockPosts = [
 	},
 	{
 		id: 3,
-		author: 'Suresh Babu',
-		time: '1 day ago',
-		content:
-			'Companion planting works! My marigolds are protecting vegetables from pests naturally.',
+		authorKey: 'sureshBabu',
+		timeKey: 'oneDayAgo',
+		contentKey: 'companionPlantingWorks',
 		imageUrl: ('/p3.jpg'),
 		likes: 31,
 		comments: 12,
@@ -63,9 +60,9 @@ export default function Community() {
 		if (newPostText.trim()) {
 			const newPost = {
 				id: posts.length + 1,
-				author: 'You',
-				time: 'Just now',
-				content: newPostText,
+				authorKey: 'you',
+				timeKey: 'justNow',
+				contentKey: newPostText,
 				imageUrl: '',
 				likes: 0,
 				comments: 0,
@@ -156,21 +153,21 @@ export default function Community() {
 						<div key={post.id} className="card">
 							{/* Post Header */}
 							<div className="flex items-center gap-3 mb-4">
-								<div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
-									<span className="font-bold text-primary-500">
-										{post.author[0]}
-									</span>
-								</div>
-								<div>
-									<h3 className="font-bold text-primary-500">
-										{post.author}
-									</h3>
-									<p className="text-sm text-gray-500">{post.time}</p>
-								</div>
+												<div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
+													<span className="font-bold text-primary-500">
+														{t(post.authorKey)[0]}
+													</span>
+												</div>
+												<div>
+													<h3 className="font-bold text-primary-500">
+														{t(post.authorKey)}
+													</h3>
+													<p className="text-sm text-gray-500">{t(post.timeKey)}</p>
+												</div>
 							</div>
 
-							{/* Post Content */}
-							<p className="text-gray-700 mb-4">{post.content}</p>
+												{/* Post Content */}
+												<p className="text-gray-700 mb-4">{t(post.contentKey)}</p>
 
 							{/* Post Image */}
 							{post.imageUrl && (
