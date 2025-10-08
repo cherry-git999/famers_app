@@ -115,9 +115,9 @@ export default function App() {
     } else {
       setLoggedIn(true);
       setUser({
-        name: tempData.name || 'Farmer',
+        name: tempData.name || 'Ram Babu',
         phone: tempData.phone,
-        crops: tempData.crops || 'Not Provided',
+        crops: tempData.crops || 'Paddy',
         type: tempData.type || 'Organic',
       });
       setProfileOpen(false);
