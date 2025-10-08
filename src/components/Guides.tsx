@@ -194,22 +194,6 @@ export default function Guides() {
                 </video>
 
                 <p className="text-gray-700 mb-4">{t(step.descriptionKey)}</p>
-
-                {step.hasAudio && (
-                  <button
-                    onClick={() => handlePlayAudio(step.number)}
-                    className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-semibold transition-colors ${
-                      playingAudio === step.number
-                        ? 'bg-primary-500 text-white'
-                        : 'bg-primary-100 text-primary-500 hover:bg-primary-200'
-                    }`}
-                  >
-                    <Play size={20} />
-                    <span>
-                      {playingAudio === step.number ? t('playingAudio') : t('playAudio')}
-                    </span>
-                  </button>
-                )}
               </div>
             ))}
           </div>

@@ -30,15 +30,6 @@ const mockSuppliers = [
     distance: '3.6 km',
     products: ['Compost', 'Bio-Pesticides', 'Seeds', 'Equipment'],
   },
-  {
-    id: 4,
-    name: 'EcoGrow Suppliers',
-    phone: '+91 98765 43213',
-    email: 'hello@ecogrow.com',
-    address: 'Shop 23, Agriculture Complex, Nizamabad',
-    distance: '12.5 km',
-    products: ['Seeds', 'Mulch', 'Drip Systems', 'Organic Manure'],
-  },
 ];
 
 export default function Suppliers() {
