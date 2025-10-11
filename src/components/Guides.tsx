@@ -78,7 +78,7 @@ const mockGuides = [
 ];
 
 const mockGuideDetails = {
-  titleKey: 'neemOilTitle',
+  titleKey: 'panchagavyaTitle',
   descriptionKey: 'neemOilDesc',
   steps: [
     {
