@@ -10,7 +10,7 @@ import {
   ArrowRight,
   Clock,
   MessageCircle,
-  ScanLine, // ✅ Import the scanner icon
+  ScanLine,
 } from 'lucide-react';
 import { useI18n, languageToLocale } from '../i18n';
 
@@ -18,8 +18,6 @@ interface DashboardProps {
   onFeatureSelect: (featureId: string) => void;
   selectedLanguage: string;
 }
-
-// Feature cards will use translation inside the component
 
 const getGreeting = (language: string) => {
   switch (language) {
@@ -46,8 +44,8 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     { id: 'tracking', icon: ClipboardList, title: t('mySuccessLogs'), subtitle: t('trackBest'), description: t('trackBest'), color: 'bg-gradient-to-br from-indigo-500 to-indigo-600' },
     { id: 'community', icon: Users, title: t('communityHeader'), subtitle: t('communitySub'), description: t('communitySub'), color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
     { id: 'suppliers', icon: MapPin, title: t('localSuppliers'), subtitle: t('findSuppliersSub'), description: t('certifiedSuppliers'), color: 'bg-gradient-to-br from-teal-500 to-teal-600' },
-    
   ];
+
   const [weather, setWeather] = useState<{ temp: number; city: string; country: string; area?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [timeInfo, setTimeInfo] = useState<{ time: string; day: string; date: string }>({
@@ -56,15 +54,13 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     date: '',
   });
 
-  // Fetch weather + area
   useEffect(() => {
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           try {
             const { latitude, longitude } = position.coords;
-
-           const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
+            const apiKey = 'b9e51e729ddc2d801ba61197edd69b7f';
             const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${apiKey}`;
             const weatherResp = await fetch(weatherUrl);
             if (!weatherResp.ok) throw new Error('Failed to fetch weather');
@@ -103,7 +99,6 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     }
   }, [language]);
 
-  // Update time, day, and date every second
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
@@ -126,7 +121,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
           <h1 className="text-2xl sm:text-3xl font-bold mb-2">{getGreeting(selectedLanguage)}</h1>
           <p className="text-primary-100 text-sm sm:text-base mb-4">{getSubtitle(selectedLanguage)}</p>
 
-          {/* 📍 Location + Time block */}
+          {/* 📍 Location + Time */}
           {weather && (
             <div className="bg-white bg-opacity-20 rounded-lg p-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between shadow-md">
               <div className="mb-3 sm:mb-0">
@@ -171,9 +166,9 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
         </div>
       </div>
 
-      {/* Main content */}
+      {/* Main Content */}
       <div className="max-w-2xl mx-auto p-4">
-        {/* Featured - AI Photo Analysis */}
+        {/* Featured */}
         <div className="mb-6">
           <h2 className="text-lg font-bold text-primary-500 mb-3 flex items-center gap-2">
             <Sparkles size={20} className="text-yellow-500" /> {t('featured')}
@@ -185,7 +180,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
             <div className="bg-gradient-to-br from-green-500 to-green-600 p-6 text-white">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-16 h-16 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center">
-                  <ScanLine size={32} className="text-white" /> {/* ✅ Scanner icon */}
+                  <ScanLine size={32} className="text-white" />
                 </div>
                 <div className="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">
                   {t('aiPowered')}
@@ -207,21 +202,20 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
         {/* All Features */}
         <div>
           <h2 className="text-lg font-bold text-primary-500 mb-4">{t('allFeatures')}</h2>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
                 <button
                   key={feature.id}
                   onClick={() => onFeatureSelect(feature.id)}
-                  className="card hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 text-left p-4"
+                  className="flex flex-col items-start bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-200 hover:scale-105 active:scale-95 p-4 text-left"
                 >
                   <div className={`w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-3`}>
                     <Icon size={24} className="text-white" />
                   </div>
-                  <h3 className="font-bold text-primary-500 mb-1 text-sm">{feature.title}</h3>
-                  <p className="text-xs text-secondary-500 mb-2">{feature.subtitle}</p>
-                  <p className="text-xs text-gray-600 leading-relaxed">{feature.description}</p>
+                  <h3 className="font-semibold text-primary-600 text-sm mb-1">{feature.title}</h3>
+                  <p className="text-xs text-gray-500 leading-tight">{feature.subtitle}</p>
                 </button>
               );
             })}
