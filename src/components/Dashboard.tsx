@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Camera,
   BookOpen,
@@ -53,6 +53,18 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
     day: '',
     date: '',
   });
+
+  // Ref for the main scrollable container
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Scroll to top on mount
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    // Also scroll window to top for mobile browsers
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   useEffect(() => {
     if ('geolocation' in navigator) {
@@ -114,7 +126,7 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
   }, [language]);
 
   return (
-    <div className="min-h-screen bg-primary-50">
+    <div ref={containerRef} className="min-h-screen bg-primary-50">
       {/* Header */}
       <div className="bg-gradient-to-br from-primary-500 to-primary-700 text-white px-4 pt-12 pb-6">
         <div className="max-w-2xl mx-auto">
