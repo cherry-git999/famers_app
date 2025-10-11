@@ -17,6 +17,7 @@ import { useI18n, languageToLocale } from '../i18n';
 interface DashboardProps {
   onFeatureSelect: (featureId: string) => void;
   selectedLanguage: string;
+  isActive?: boolean; // <-- Add this prop
 }
 
 const getGreeting = (language: string) => {
@@ -35,7 +36,7 @@ const getSubtitle = (language: string) => {
   }
 };
 
-export default function Dashboard({ onFeatureSelect, selectedLanguage }: DashboardProps) {
+export default function Dashboard({ onFeatureSelect, selectedLanguage, isActive }: DashboardProps) {
   const { t, language } = useI18n();
   const features = [
     { id: 'chatbot', icon: MessageCircle, title: t('aiChatBotTitle'), subtitle: t('aiChatBotDesc'), description: t('aiChatBotDesc'), color: 'bg-gradient-to-br from-pink-500 to-pink-600' },
@@ -57,14 +58,14 @@ export default function Dashboard({ onFeatureSelect, selectedLanguage }: Dashboa
   // Ref for the main scrollable container
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to top on mount
+  // Scroll to top every time Dashboard becomes active
   useEffect(() => {
-    if (containerRef.current) {
+    if (isActive && containerRef.current) {
       containerRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      // Also scroll window to top for mobile browsers
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
-    // Also scroll window to top for mobile browsers
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  }, [isActive]);
 
   useEffect(() => {
     if ('geolocation' in navigator) {

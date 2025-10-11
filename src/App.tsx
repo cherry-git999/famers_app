@@ -379,6 +379,7 @@ export default function App() {
           <Dashboard
             onFeatureSelect={handleFeatureSelect}
             selectedLanguage={selectedLanguage}
+            isActive={activeTab === '' || activeTab === 'dashboard'} // or your logic
           />
         ) : (
           <ActiveComponent />
