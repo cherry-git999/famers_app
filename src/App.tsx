@@ -102,11 +102,19 @@ export default function App() {
   const handleFeatureSelect = (featureId: string) => {
     setActiveTab(featureId);
     setShowDashboard(false);
+    // Reset scroll position to top when navigating to a feature
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   };
 
   const handleBackToDashboard = () => {
     setActiveTab('');
     setShowDashboard(true);
+    // Reset scroll position to top when going back to dashboard
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   };
 
   const handleLoginSubmit = () => {
@@ -203,6 +211,10 @@ export default function App() {
                       onClick={() => {
                         setActiveTab(tab.id);
                         setMenuOpen(false);
+                        // Reset scroll position to top when navigating from sidebar
+                        window.scrollTo({ top: 0, behavior: 'auto' });
+                        document.documentElement.scrollTop = 0;
+                        document.body.scrollTop = 0;
                       }}
                       className="flex items-center space-x-2 w-full text-left hover:bg-gray-100 p-2 rounded"
                     >
@@ -404,7 +416,13 @@ export default function App() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    // Reset scroll position to top when navigating from bottom nav
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                    document.documentElement.scrollTop = 0;
+                    document.body.scrollTop = 0;
+                  }}
                   className={`flex flex-col items-center justify-center p-2 rounded-lg transition-colors duration-200 flex-1 ${
                     isActive
                       ? 'text-primary-500 bg-primary-50'

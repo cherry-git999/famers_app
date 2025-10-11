@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Heart, MessageCircle, Share2, Plus, Camera, Send, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 
@@ -40,6 +40,13 @@ export default function Community() {
 	const [showNewPost, setShowNewPost] = useState(false);
 	const [newPostText, setNewPostText] = useState('');
 	const [posts, setPosts] = useState(mockPosts);
+
+	// Reset scroll position when component mounts
+	useEffect(() => {
+		window.scrollTo({ top: 0, behavior: 'auto' });
+		document.documentElement.scrollTop = 0;
+		document.body.scrollTop = 0;
+	}, []);
 
 	const handleLike = (postId: number) => {
 		setPosts(

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ClipboardList, Plus, Star, Calendar, X, CheckCircle, AlertCircle } from 'lucide-react';
 import { useI18n } from '../i18n';
 
@@ -39,6 +39,13 @@ export default function Tracking() {
     rating: 0,
     crop: '',
   });
+
+  // Reset scroll position when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
 
   const handleSaveLog = () => {
     if (newLog.solution && newLog.outcome && newLog.rating > 0) {
