@@ -14,6 +14,13 @@ export default function ChartBot() {
 
   const BOTTOM_NAV_HEIGHT = 56; // adjust according to your bottom nav
 
+  // Reset scroll position when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   const handleSend = () => {
     if (!input.trim()) return;
     const newMsg = { sender: "user", text: input };

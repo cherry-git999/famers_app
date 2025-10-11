@@ -41,6 +41,13 @@ export default function CalendarView() {
   const [showPopup, setShowPopup] = useState(true);
   const [crop, setCrop] = useState('');
 
+  // Reset scroll position when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   const getEventIcon = (type: string) => {
     switch (type) {
       case 'planting':

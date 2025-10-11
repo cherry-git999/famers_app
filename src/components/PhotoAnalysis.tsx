@@ -29,6 +29,13 @@ export default function PhotoAnalysis() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Reset scroll position when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   // ---- CAMERA CONTROL ----
   const startCamera = async () => {
     try {

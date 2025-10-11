@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useI18n } from '../i18n';
 import { BookOpen, Play, ChevronRight, WifiOff, ArrowLeft, Search } from 'lucide-react';
 
@@ -125,6 +125,13 @@ export default function Guides() {
   const [playingAudio, setPlayingAudio] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Reset scroll position when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
 
   const categories = ['All', 'organicSprays', 'seedTreatment', 'soilTreatment', 'harvesting'];
 

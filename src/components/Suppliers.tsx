@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { MapPin, Phone, Mail, Package } from 'lucide-react';
 import { useI18n } from '../i18n';
 
@@ -34,6 +34,14 @@ const mockSuppliers = [
 
 export default function Suppliers() {
   const { t } = useI18n();
+
+  // Reset scroll position when component mounts
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   const handleCall = (phone: string) => {
     window.open(`tel:${phone}`, '_self');
   };
